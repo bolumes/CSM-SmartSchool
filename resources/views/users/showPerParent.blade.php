@@ -17,16 +17,15 @@
 <div class="navbar">
     <div class="menu-toggle" onclick="toggleMenu()">☰</div>
     <div class="logo"><img src="{{ asset('img/logo.png') }}"></div>
-    <div class="search"><input type="text" placeholder="Pesquisar..."></div>
 </div>
 
 @include('partials.sidebarsettings')
 
 <div class="main-content">
 
-<fieldset style="border-radius:8px; border:2px solid blue">
+<fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
 <legend style="text-align:center">
-<h3 style="color:blue">DETAILS PERMISSIONS</h3>
+<h4 style="color:blue">DETAILS PERMISSIONS</h4>
 </legend>
 
 <div class="container">
@@ -35,7 +34,7 @@
 <div class="toast">{{ session('success') }}</div>
 @endif
 
-@foreach($users as $user)
+
 <div style="margin-bottom: 40px; border:1px solid #ccc; padding:15px; border-radius:8px;">
 
 <div style="text-align: center;">
@@ -110,7 +109,7 @@
     </table>
 </form>
 </div>
-@endforeach
+
 
 </div>
 </fieldset>

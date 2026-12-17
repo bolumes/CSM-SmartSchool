@@ -280,9 +280,6 @@
     <div class="navbar">
         <div class="menu-toggle" onclick="toggleMenu()">☰</div>
         <div class="logo"><img src="img/logo.png" alt="SmartSchool Logo"></div>
-        <div class="search">
-            <input type="hidden" placeholder="Pesquisar...">
-        </div>
     </div>
 
   
@@ -300,7 +297,7 @@
 
 <h2 class="text-center text-primary">À propos de nous</h2>
 
-<fieldset style="border: #5833ed 2px solid; border-radius: 10px; padding: 20px; background-color: #f8f9fa;"> 
+<fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
     
     <legend style="color: #5833ed; font-size: 20px;">Complexe Scolaire Multinacional</legend>
     <p style="text-align: justify; font-size: 18px;">O Complexe Scolaire Multinacional é uma instituição educacional de excelência, dedicada a proporcionar uma educação de alta qualidade para alunos de diversas origens culturais e linguísticas. Com uma equipe de professores altamente qualificados e um currículo abrangente, buscamos preparar nossos alunos para os desafios do mundo moderno.</p>

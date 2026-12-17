@@ -43,9 +43,6 @@
     <div class="navbar">
         <div class="menu-toggle" onclick="toggleMenu()">☰</div>
         <div class="logo"><img src="../../img/logo.png"></div>
-        <div class="search">
-            <input type="text" placeholder="Pesquisar...">
-        </div>
     </div>
 
     @include('partials.sidebarwelcome')

@@ -1,18 +1,84 @@
+
 @php
+
 $user = auth()->user();
 
-$isAdminOrDirection = false;
-$isAdminOrDirectionOnly = false;
+$isAdmin = false;
+$isDirection = false;
+$isSeDirection = false;
+
+$canManageEvents = false;
+$canViewEvents = false;
+
 $canChatParent = false;
-$canChatProfessor = false; // 👈 FALTAVA ISTO
+$canChatProfessor = false;
 
 if ($user) {
-    $isAdminOrDirection = in_array($user->function, ['Admin', 'Direction', 'Parent']);
-    $isAdminOrDirectionOnly = in_array($user->function, ['Admin', 'Direction']);
 
-    // exemplo de regra (ajusta como quiseres)
-    $canChatProfessor = in_array($user->function, ['Professor', 'Admin', 'Direction']);
+    /*
+    |--------------------------------------------------------------------------
+    | FUNÇÕES
+    |--------------------------------------------------------------------------
+    */
+
+    $isAdmin = $user->function === 'Admin';
+    $isDirection = $user->function === 'Direction';
+    $isSeDirection = $user->function === 'Se_Direction';
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GESTÃO DE EVENTOS
+    |--------------------------------------------------------------------------
+    |
+    | Gestão completa:
+    |
+    | Admin
+    | Direction
+    | Se_Direction
+    |
+    */
+
+    $canManageEvents = in_array($user->function, [
+        'Admin',
+        'Direction',
+        'Se_Direction'
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CONSULTA DE EVENTOS
+    |--------------------------------------------------------------------------
+    |
+    | Todos os utilizadores autenticados podem:
+    |
+    | - Pesquisar
+    | - Listar
+    |
+    | A criação/gestão fica limitada às funções acima.
+    |
+    */
+
+    $canViewEvents = true;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CHAT
+    |--------------------------------------------------------------------------
+    */
+
+    $canChatParent = $user->chat_parent == 1;
+
+    $canChatProfessor = in_array($user->function, [
+        'Professeur',
+        'Admin',
+        'Direction',
+        'Se_Direction'
+    ]);
 }
+
 @endphp
 
 <!-- Overlay pour fermer le menu en cliquant à l'extérieur -->
@@ -32,9 +98,11 @@ if ($user) {
     </a>
     <div class="submenu">
         <a href="{{ route('events.search') }}"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
-        @if($isAdminOrDirection)
+
+        @if($canManageEvents)
             <a href="{{ route('events.create') }}"><i class="fas fa-plus"></i> {{ __('messages.Create') }}</a>
         @endif
+
         <a href="{{ route('events.listevents') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
     </div>
     <hr>
@@ -46,9 +114,11 @@ if ($user) {
     </a>
     <div class="submenu">
         <a href="{{ route('progevents.search') }}"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
-        @if($isAdminOrDirection)
+
+        @if($canManageEvents)
             <a href="{{ route('progevents.create') }}"><i class="fas fa-plus"></i> {{ __('messages.Create') }}</a>
         @endif
+
         <a href="{{ route('progevents.listprogevents') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
     </div>
     <hr>
@@ -74,6 +144,5 @@ if ($user) {
     </div>
     <hr>
 
-    
-
 </div>
+

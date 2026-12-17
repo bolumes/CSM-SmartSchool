@@ -1,78 +1,102 @@
+
+
 @php
 
-$user = auth()->user();
+$user = auth()->guard('web')->user();
 
-$isAdmin = $user->function === 'Admin';
-$isDirection = $user->function === 'Direction';
-$isSeDirection = $user->function === 'Se_Direction';
-$isSeAdministratif = $user->function === 'Se_Administratif';
-$isSeFinancier = $user->function === 'Se_Financier';
-$isProfesseur = $user->function === 'Professeur';
-$isParent = $user->function === 'Parent';
-$isEleve = $user->function === 'Eleve';
+$eleve = null;
 
+if (
+    !$user &&
+    session('eleve_authenticated') === true &&
+    session()->has('eleve_id')
+) {
+    $eleve = \App\Models\Eleve::find(session('eleve_id'));
+}
+
+$isEleve = $eleve !== null;
+
+$perfilAtual = $isEleve ? 'Eleve' : ($user?->function ?? null);
+
+$isAdmin = $perfilAtual === 'Admin';
+$isDirection = $perfilAtual === 'Direction';
+$isSeDirection = $perfilAtual === 'Se_Direction';
+$isSeAdministratif = $perfilAtual === 'Se_Administratif';
+$isSeFinancier = $perfilAtual === 'Se_Financier';
+$isProfesseur = $perfilAtual === 'Professeur';
+$isParent = $perfilAtual === 'Parent';
 
 /*
 |--------------------------------------------------------------------------
 | GESTÃO ACADÉMICA
 |--------------------------------------------------------------------------
-|
-| Admin + Secretário Administrativo
-|
+| Gestão: Admin e Secretário Administrativo
 */
 
-$canManageAcademic = in_array($user->function, [
+$canManageAcademic = in_array($perfilAtual, [
     'Admin',
     'Se_Administratif'
-]);
+], true);
 
+/*
+|--------------------------------------------------------------------------
+| CONSULTA DA GESTÃO ACADÉMICA
+|--------------------------------------------------------------------------
+| Inclui o aluno, que terá permissões de consulta limitadas.
+*/
+
+$canViewAcademic = in_array($perfilAtual, [
+    'Admin',
+    'Se_Administratif',
+    'Se_Financier',
+    'Se_Direction',
+    'Direction',
+    'Eleve'
+], true);
 
 /*
 |--------------------------------------------------------------------------
 | NOTAS
 |--------------------------------------------------------------------------
-|
-| Admin + Secretário Administrativo + Professor
-|
 */
 
-$canManageGrades = in_array($user->function, [
+$canManageGrades = in_array($perfilAtual, [
     'Admin',
     'Se_Administratif',
     'Professeur'
-]);
-
+], true);
 
 /*
 |--------------------------------------------------------------------------
 | ASSIDUIDADE
 |--------------------------------------------------------------------------
-|
-| Admin + Secretário Administrativo + Professor
-|
 */
 
-$canManageAttendance = in_array($user->function, [
+$canManageAttendance = in_array($perfilAtual, [
     'Admin',
-    'Se_Administratif',
+    'Direction',
+    'Se_Pedagogique',
     'Professeur'
-]);
-
+], true);
 
 /*
 |--------------------------------------------------------------------------
 | INSCRIÇÕES
 |--------------------------------------------------------------------------
-|
-| Admin + Secretário Administrativo
-|
 */
 
-$canManageInscription = in_array($user->function, [
+$canManageInscription = in_array($perfilAtual, [
     'Admin',
     'Se_Administratif'
-]);
+], true);
 
+$canViewInscription = in_array($perfilAtual, [
+    'Admin',
+    'Se_Administratif',
+    'Se_Financier',
+    'Se_Direction',
+    'Direction'
+], true);
 
 /*
 |--------------------------------------------------------------------------
@@ -80,10 +104,22 @@ $canManageInscription = in_array($user->function, [
 |--------------------------------------------------------------------------
 */
 
-$canChatParent = $user->chat_parent == 1;
-$canChatProfessor = $user->chat_professor == 1;
+$canChatParent = $user && $user->chat_parent == 1;
+$canChatProfessor = $user && $user->chat_professor == 1;
+
+$canChatDirection = $user && (
+    in_array($perfilAtual, [
+        'Admin',
+        'Direction',
+        'Se_Direction',
+        'Se_Administratif',
+        'Se_Financier',
+        'Se_Pedagogique',
+    ], true) || $user->chat_direction == 1
+);
 
 @endphp
+
 
 <!-- Overlay pour fermer le menu en cliquant à l'extérieur -->
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
@@ -95,22 +131,23 @@ $canChatProfessor = $user->chat_professor == 1;
     </a>
     <hr>
 
-
     <!-- Edifícios -->
-    <a class="has-submenu" onclick="toggleSubmenu(this)"><span class="icon">🏢</span> {{ __('messages.buildings') }}</a>
-    <div class="submenu">
-        <a href="{{ route('edificios.search') }}"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
+    @if($canViewAcademic)
+        <a class="has-submenu" onclick="toggleSubmenu(this)"><span class="icon">🏢</span> {{ __('messages.buildings') }}</a>
+        <div class="submenu">
+            <a href="{{ route('edificios.search') }}"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
 
-        @if($canManageAcademic)
-            <a href="{{ route('edificios.create') }}"><i class="fas fa-plus"></i> {{ __('messages.Create') }}</a>
-        @endif
+            @if($canManageAcademic)
+                <a href="{{ route('edificios.create') }}"><i class="fas fa-plus"></i> {{ __('messages.Create') }}</a>
+            @endif
 
-        <a href="{{ route('edificios.listedificios') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
-    </div>
-    <hr>
+            <a href="{{ route('edificios.listedificios') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
+        </div>
+        <hr>
+    @endif
 
-
-    <!-- Salas -->
+        <!-- Salas -->
+    @if($canViewAcademic)
     <a class="has-submenu" onclick="toggleSubmenu(this)"><span class="icon">🏫</span> {{ __('messages.Room') }}</a>
     <div class="submenu">
         <a href="{{ route('salas.search') }}"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
@@ -122,9 +159,11 @@ $canChatProfessor = $user->chat_professor == 1;
         <a href="{{ route('salas.listsalas') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
     </div>
     <hr>
+    @endif
 
 
     <!-- Classes -->
+    @if($canViewAcademic)
     <a class="has-submenu" onclick="toggleSubmenu(this)"><span class="icon">📖</span> {{ __('messages.classes') }}</a>
     <div class="submenu">
         <a href="{{ route('classes.search') }}"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
@@ -136,9 +175,11 @@ $canChatProfessor = $user->chat_professor == 1;
         <a href="{{ route('classes.listclasses') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
     </div>
     <hr>
+    @endif
 
 
     <!-- Matiere -->
+    @if($canViewAcademic)
     <a class="has-submenu" onclick="toggleSubmenu(this)"><span class="icon">📖</span> {{ __('messages.subjects') }}</a>
     <div class="submenu">
         <a href="{{ route('matieres.search') }}"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
@@ -150,9 +191,11 @@ $canChatProfessor = $user->chat_professor == 1;
         <a href="{{ route('matieres.listmatieres') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
     </div>
     <hr>
+    @endif
 
 
     <!-- Parents -->
+    @if($canViewAcademic && !$isEleve)
     <a class="has-submenu" onclick="toggleSubmenu(this)">
         <span class="icon"><i class="fas fa-user-friends"></i></span> {{ __('messages.Parent') }}
     </a>
@@ -160,39 +203,34 @@ $canChatProfessor = $user->chat_professor == 1;
     <div class="submenu">
         <a href="#"><i class="fas fa-search"></i> {{ __('messages.Search') }}</a>
 
-        @if($canManageAcademic)
-            <a href="#"><i class="fas fa-plus"></i> {{ __('messages.Create') }}</a>
-        @endif
-
         <a href="{{ route('parent.listparent') }}"><i class="fas fa-list"></i> {{ __('messages.List') }}</a>
 
-        {{-- Chat Parents --}}
         @if($canChatParent)
             <a href="{{ route('spaces.parent') }}"><i class="fas fa-comments"></i> {{ __('messages.Chat') }}</a>
         @endif
     </div>
     <hr>
+    @endif
 
 
     <!-- Professores -->
+    @if($canViewAcademic && !$isEleve)
     <a class="has-submenu" onclick="toggleSubmenu(this)">
         <span class="icon">👨‍🏫</span> {{ __('messages.Professor') }}
     </a>
 
     <div class="submenu">
 
-        <a href="{{ route('professors.search') }}">
+        <a href="#">
             <i class="fas fa-search"></i> {{ __('messages.Search') }}
         </a>
 
-        @if($canManageAcademic)
-            <a href="{{ route('professors.create') }}">
-                <i class="fas fa-plus"></i> {{ __('messages.Create') }}
-            </a>
-        @endif
-
         <a href="{{ route('professors.listprofessors') }}">
             <i class="fas fa-list"></i> {{ __('messages.List') }}
+        </a>
+
+        <a href="{{ route('professors.affectprofessor') }}">
+            <i class="fas fa-user-plus"></i> {{ __('messages.Affect Professor') }}
         </a>
 
         @if($canChatProfessor)
@@ -204,9 +242,11 @@ $canChatProfessor = $user->chat_professor == 1;
     </div>
 
     <hr>
+    @endif
 
 
     <!-- Élèves -->
+    @if($canViewAcademic && !$isEleve)
     <a class="has-submenu" onclick="toggleSubmenu(this)">
         <span class="icon"><i class="fas fa-user-graduate"></i></span> {{ __('messages.Student') }}
     </a>
@@ -229,9 +269,11 @@ $canChatProfessor = $user->chat_professor == 1;
 
     </div>
     <hr>
+    @endif
 
 
     <!-- Inscrições -->
+    @if($canViewInscription)
     <a class="has-submenu" onclick="toggleSubmenu(this)">
         <span class="icon"><i class="fas fa-user-graduate"></i></span> {{ __('messages.Inscription') }}
     </a>
@@ -248,7 +290,7 @@ $canChatProfessor = $user->chat_professor == 1;
             </a>
         @endif
 
-        <a href="#">
+        <a href="{{ route('inscriptions.index') }}">
             <i class="fas fa-users"></i> {{ __('messages.List') }}
         </a>
 
@@ -260,56 +302,63 @@ $canChatProfessor = $user->chat_professor == 1;
 
     </div>
     <hr>
+    @endif
 
 
+    
     <!-- Notes -->
-    <a class="has-submenu" onclick="toggleSubmenu(this)">
-        <span class="icon"><i class="fas fa-chart-line"></i></span> {{ __('messages.Grades') }}
-    </a>
-
-    <div class="submenu">
-
-        <a href="#">
-            <i class="fas fa-search"></i> {{ __('messages.Search') }}
+    @if($canManageGrades || $isEleve)
+        <a class="has-submenu" onclick="toggleSubmenu(this)">
+            <span class="icon"><i class="fas fa-chart-line"></i></span> {{ __('messages.Grades') }}
         </a>
 
-        @if($canManageGrades)
-            <a href="{{ route('notes.create') }}">
-                <i class="fas fa-file-alt"></i> {{ __('messages.Create') }}
-            </a>
-        @endif
+        <div class="submenu">
 
-        <a href="{{ route('notes.listenotes') }}">
-            <i class="fas fa-address-book"></i> {{ __('messages.List') }}
-        </a>
+            @if($canManageGrades)
+                <a href="{{ route('notes.confirm.access.form') }}">
+                    <i class="fas fa-file-alt"></i> {{ __('messages.Create') }}
+                </a>
+            @endif
 
-    </div>
-    <hr>
-
+            @if($isEleve)
+                <a href="{{ route('aluno.notas') }}">
+                    Notes
+                </a>
+            @else
+                <a href="{{ route('notes.listenotes') }}">
+                    Notes
+                </a>
+            @endif
+            
+        </div>
+        <hr>
+    @endif
 
     <!-- Falta -->
-    <a class="has-submenu" onclick="toggleSubmenu(this)">
-        <span class="icon"><i class="fas fa-chart-line"></i></span> {{ __('messages.Attendance') }}
-    </a>
-
-    <div class="submenu">
-
-        <a href="#">
-            <i class="fas fa-search"></i> {{ __('messages.Search') }}
+    @if($canManageAttendance || $isEleve )
+        <a class="has-submenu" onclick="toggleSubmenu(this)">
+            <span class="icon"><i class="fas fa-chart-line"></i></span> {{ __('messages.Attendance') }}
         </a>
 
-        @if($canManageAttendance)
-            <a href="{{ route('attendance.create') }}">
-                <i class="fas fa-file-alt"></i> {{ __('messages.Create') }}
+        <div class="submenu">
+
+            <a href="#">
+                <i class="fas fa-search"></i> {{ __('messages.Search') }}
             </a>
-        @endif
 
-        <a href="{{ route('attendance.listAttendance') }}">
-            <i class="fas fa-address-book"></i> {{ __('messages.List') }}
-        </a>
+            @if($canManageAttendance)
+                <a href="{{ route('attendance.create') }}">
+                    <i class="fas fa-file-alt"></i> {{ __('messages.Create') }}
+                </a>
+            @endif
 
-    </div>
-    <hr>
+            <a href="{{ route('attendance.listAttendance') }}">
+                <i class="fas fa-address-book"></i> {{ __('messages.List') }}
+            </a>
 
+        </div>
+        <hr>
+    @endif
 
 </div>
+

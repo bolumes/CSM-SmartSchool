@@ -17,9 +17,6 @@
     <div class="logo">
         <img src="{{ asset('img/logo.png') }}" alt="Logo">
     </div>
-    <div class="search">
-        <input type="text" placeholder="Pesquisar...">
-    </div>
 </div>
 
 @include('partials.sidebargestchat')
@@ -33,9 +30,10 @@
 
 <div class="main-content chat-page">
 
-    <fieldset class="{{ $fieldsetClass }}">
-        <legend><h3>CHAT PARENTS</h3></legend>
-
+    <fieldset class="{{ $fieldsetClass }}" style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
+        
+        <legend><h4>Chat Parents</h4></legend>
+        
         <div class="chat-wrapper">
             <div class="{{ $containerClass }}">
 

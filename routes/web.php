@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AnuncioController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\AlunoAuthenticatedSessionController;
 use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\EventsController;
 use App\Http\Controllers\MatiereController;
@@ -25,6 +26,8 @@ use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\AnneeScolaireController;
+use App\Http\Controllers\UserMatiereController;
+use App\Http\Controllers\ReportController;
 
 
 
@@ -32,10 +35,10 @@ use App\Http\Controllers\AnneeScolaireController;
 Route::get('/', [UserController::class, 'index'])->name('home.index');
 
 // Login/Registro
-Route::get('/login', function () {
-    return view('login');
-})->name('login');
-Route::post('/login', [UserController::class, 'authenticate'])->name('login.submit');
+Route::get('/login', [AuthenticatedSessionController::class,'create',])->name('login');
+
+Route::post('/login', [AuthenticatedSessionController::class,'store',])->name('login.submit');
+
 Route::post('/register', [UserController::class, 'storeSignup'])->name('register');
 Route::get('/sair', [UserController::class, 'sair'])->name('home.sair');
 
@@ -44,18 +47,74 @@ Route::get('/contact', [UserController::class, 'contact'])->name('home.contact')
 Route::get('/about', [UserController::class, 'about'])->name('home.about');
 Route::get('/services', [UserController::class, 'services'])->name('home.services');
 
+Route::middleware('aluno.auth')->group(function () {
+    Route::get('/aluno/painel', function () {
+        $eleve = \App\Models\Eleve::findOrFail(
+            session('eleve_id')
+        );
+
+        return view('eleves.painel', compact('eleve'));
+    })->name('eleves.painel');
+});
+
+// =====================================================
+// ESPAÇOS PARTILHADOS DO SMARTSCHOOL
+// =====================================================
+
+Route::middleware(['smartschool.auth'])->group(function () {
+
+    // Página principal
+    Route::get('/welcome', [
+        UserController::class,
+        'welcome'
+    ])->name('home.welcome');
+
+    // Gestão académica
+    Route::get('/home/gestacad', [
+        UserController::class,
+        'gestacad'
+    ])->name('home.gestacad');
+
+    // Gestão de eventos
+    Route::get('/home/gesteventos', [
+        UserController::class,
+        'gesteventos'
+    ])->name('home.gesteventos');
+
+    // Anuncios
+    Route::get('/anuncios/search', [AnuncioController::class, 'search'])->name('anuncios.search');
+    Route::get('/anuncios/anuncios/list', [AnuncioController::class, 'listAnuncio'])->name('anuncios.listanuncios');
+    Route::get('/anuncios/show/{id}', [AnuncioController::class, 'show'])->name('anuncios.show');
+
+});
+
+
+// =====================================================
+// WELCOME - TODOS OS UTILIZADORES AUTENTICADOS
+// =====================================================
+
+
 // ==================== ROTAS PROTEGIDAS (auth) ====================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth'])->group(function () 
+{
+
+    // Gestão de utilizadores
+    Route::get('/home/settings', [
+    UserController::class,
+    'settings'
+    ])->name('home.settings');
+
+    // Gestão de chat
+    Route::get('/home/gestchat', [
+        UserController::class,
+        'gestchat'
+    ])->name('home.gestchat');
 
     // Dashboard / Home
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
-    Route::get('/welcome', [UserController::class, 'welcome'])->name('home.welcome');
-    Route::get('/home/settings', [UserController::class, 'settings'])->name('home.settings');
-    Route::get('/home/gestacad', [UserController::class, 'gestacad'])->name('home.gestacad');
-    Route::get('/home/gesteventos', [UserController::class, 'gesteventos'])->name('home.gesteventos');
-    Route::get('/home/gestchat', [UserController::class, 'gestchat'])->name('home.gestchat');
+    
     Route::get('/home/acessrapide', [UserController::class, 'acessrapide'])->name('home.acessrapide');
     
     // Perfil
@@ -74,6 +133,15 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/users/destroy/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::post('/users/export', [UserController::class, 'export'])->name('users.export');
 
+    Route::resource('user-matieres', UserMatiereController::class);
+    
+    // Professores
+    Route::get('/professors/search', [ProfessorController::class, 'search'])->name('professors.search');
+    Route::get('/professors', [ProfessorController::class, 'listprofessors'])->name('professors.listprofessors');
+    Route::get('/professors/export', [ProfessorController::class, 'export']) ->name('professors.export');
+    Route::get('/professors/affectprofessor', [ProfessorController::class, 'affectprofessor'])->name('professors.affectprofessor');
+    Route::post('/professors/affectation', [ProfessorController::class, 'store'])->name('professors.affectation.store');
+
     // Rotas de direitos dos usuários
     Route::get('/users/droit', [UserController::class, 'droit'])->name('users.droits');
     Route::get('/users/droitDirection', [UserController::class, 'droitDirection'])->name('users.droitDirection');
@@ -89,72 +157,35 @@ Route::middleware(['auth'])->group(function () {
 
     // Alunos
     // ==========================================================
-// ALUNOS
-// ==========================================================
-
-Route::get(
-    '/eleve/search',
-    [EleveController::class, 'search']
-)->name('eleves.search');
-
-Route::get(
-    '/eleve/create',
-    [EleveController::class, 'create']
-)->name('eleves.create');
-
-Route::post(
-    '/eleve/store',
-    [EleveController::class, 'store']
-)->name('eleves.store');
-
-Route::get(
-    '/eleve/listeleve',
-    [EleveController::class, 'listeleves']
-)->name('eleves.listeleves');
-
-Route::get(
-    '/eleve/show/{eleve}',
-    [EleveController::class, 'show']
-)->name('eleves.show');
-
-Route::get(
-    '/eleve/edit/{eleve}',
-    [EleveController::class, 'edit']
-)->name('eleves.edit');
-
-Route::put(
-    '/eleve/update/{eleve}',
-    [EleveController::class, 'update']
-)->name('eleves.update');
-
-Route::delete(
-    '/eleve/destroy/{eleve}',
-    [EleveController::class, 'destroy']
-)->name('eleves.destroy');
-
-Route::post(
-    '/eleve/export',
-    [EleveController::class, 'export']
-)->name('eleves.export');
-
-Route::get(
-    '/eleve/notes/{id}',
-    [EleveController::class, 'notes']
-)->name('eleves.notes');
-
-Route::get(
-    '/eleve/export-boletim/{id}',
-    [EleveController::class, 'exportBoletim']
-)->name('eleves.exportBoletim');
-
-Route::get(
-    '/eleve/classe/{id}',
-    [EleveController::class, 'getElevesByClasse']
-)->name('eleves.byClasse');
+    Route::get('/eleve/search',[EleveController::class, 'search'])->name('eleves.search');
+    Route::get('/eleve/create',[EleveController::class, 'create'])->name('eleves.create');
+    Route::post('/eleve/store',[EleveController::class, 'store'])->name('eleves.store');
+    Route::get('/eleve/listeleve',[EleveController::class, 'listeleves'])->name('eleves.listeleves');
+    Route::get('/eleve/show/{eleve}',[EleveController::class, 'show'])->name('eleves.show');
+    Route::get('/eleve/edit/{eleve}',[EleveController::class, 'edit'])->name('eleves.edit');
+    Route::put('/eleve/update/{eleve}',[EleveController::class, 'update'])->name('eleves.update');
+    Route::delete('/eleve/destroy/{eleve}',[EleveController::class, 'destroy'])->name('eleves.destroy');
+    Route::post('/eleve/export',[EleveController::class, 'export'])->name('eleves.export');
+    Route::get('/eleve/notes/{id}',[EleveController::class, 'notes'])->name('eleves.notes');
+    Route::get('/eleve/export-boletim/{id}',[EleveController::class, 'exportBoletim'])->name('eleves.exportBoletim');
+    Route::get('/eleve/classe/{id}',[EleveController::class, 'getElevesByClasse'])->name('eleves.byClasse');
 
     // Notas
     Route::get('/notes/create', [NoteController::class, 'create'])->name('notes.create');
     Route::post('/notes/store', [NoteController::class, 'store'])->name('notes.store');
+    Route::get('/matieres-by-classe/{classe}',[NoteController::class, 'getMatieresByClasse'])->name('notes.matieres.by.classe');
+    Route::get('/notes/export-bulletin/{eleveId}', [NoteController::class, 'exportBulletin'])->name('notes.exportBulletin');
+    Route::get('/notes/bulletin/pdf/{eleveId}', [NoteController::class, 'exportBulletinPdf'])->name('notes.exportBulletinPdf');
+
+    
+    Route::get('/notes/confirm-access', [NoteController::class, 'showConfirmAccess'])->name('notes.confirm.access.form');
+    Route::post('/notes/confirm-access', [NoteController::class, 'verifyAccess'])->name('notes.confirm.access');
+
+    Route::get('/matieres-by-niveau/{niveau}', [MatiereController::class, 'getMatieresByNiveau']);
+    Route::get('/notes', [NoteController::class, 'listenotes'])->name('notes.listenotes');
+    Route::get('/eleves/{id}/notes/edit', [NoteController::class, 'editByEleve'])->name('notes.edit');
+    Route::post('/eleves/{id}/notes/update', [NoteController::class, 'updateByEleve'])->name('notes.update');
+    Route::get('/notes/bulletin/pdf/{eleveId}', [NoteController::class, 'exportBulletinPdf'])->name('notes.exportBulletinPdf');
 
     // Responsáveis
     Route::get('/parent/search', [ParentController::class, 'search'])->name('parent.search');
@@ -197,16 +228,6 @@ Route::get(
     Route::delete('/classes/destroy/{classe}', [ClasseController::class, 'destroy'])->name('classes.destroy');
     Route::post('/classes/export', [ClasseController::class, 'export'])->name('classes.export');
 
-    // Professores
-    Route::get('/professores/search', [ProfessorController::class, 'search'])->name('professors.search');
-    Route::get('/professores/create', [ProfessorController::class, 'create'])->name('professors.create');
-    Route::post('/professores/store', [ProfessorController::class, 'store'])->name('professors.store');
-    Route::get('/professores/listprofessores', [ProfessorController::class, 'listprofessors'])->name('professors.listprofessors');
-    Route::get('/professores/show/{professor}', [ProfessorController::class, 'show'])->name('professors.show');
-    Route::get('/professores/edit/{professor}', [ProfessorController::class, 'edit'])->name('professors.edit');
-    Route::put('/professores/update/{professor}', [ProfessorController::class, 'update'])->name('professors.update');
-    Route::delete('/professores/destroy/{professor}', [ProfessorController::class, 'destroy'])->name('professors.destroy');
-    Route::post('/professores/export', [ProfessorController::class, 'export'])->name('professors.export');
 
     // Disciplinas
     Route::get('/matieres/search', [MatiereController::class, 'search'])->name('matieres.search');
@@ -229,6 +250,8 @@ Route::get(
     Route::put('/events/update/{event}', [EventsController::class, 'update'])->name('events.update');
     Route::delete('/events/destroy/{event}', [EventsController::class, 'destroy'])->name('events.destroy');
     Route::post('/events/export', [EventsController::class, 'export'])->name('events.export');
+    Route::get('/events/matieres-by-classe/{classe}', [EventsController::class, 'getMatieresBClasse']
+);
 
     // Programação de Eventos
     Route::get('/progevents/search', [ProgeventController::class, 'search'])->name('progevents.search');
@@ -258,36 +281,28 @@ Route::get(
 
 
     // Inscrições
-Route::get('/inscriptions', [InscriptionController::class, 'index'])
-    ->name('inscriptions.index');
+    Route::get('/inscriptions', [InscriptionController::class, 'index']) ->name('inscriptions.index');
+    Route::get('/inscriptions/create', [InscriptionController::class, 'create']) ->name('inscriptions.create');
+    Route::post('/inscriptions', [InscriptionController::class, 'store']) ->name('inscriptions.store');
+    Route::get('/inscriptions/classes/{level}', [InscriptionController::class, 'classesByLevel']) ->name('inscriptions.classes');
+    Route::get('/inscriptions/students/{classe}', [InscriptionController::class, 'studentsByClasse']) ->name('inscriptions.students');
+    Route::get('/inscriptions/{inscription}/receipt',[InscriptionController::class, 'receipt'])->name('inscriptions.receipt');
 
-Route::get('/inscriptions/create', [InscriptionController::class, 'create'])
-    ->name('inscriptions.create');
+    // IMPORTANTE: antes de /{inscription}
+    Route::get('/inscriptions/student-by-matricula', [InscriptionController::class, 'studentByMatricula'])
+        ->name('inscriptions.student-by-matricula');
 
-Route::post('/inscriptions', [InscriptionController::class, 'store'])
-    ->name('inscriptions.store');
+    Route::get('/inscriptions/{inscription}', [InscriptionController::class, 'show'])
+        ->name('inscriptions.show');
 
-Route::get('/inscriptions/classes/{level}', [InscriptionController::class, 'classesByLevel'])
-    ->name('inscriptions.classes');
+    Route::get('/inscriptions/{inscription}/edit', [InscriptionController::class, 'edit'])
+        ->name('inscriptions.edit');
 
-Route::get('/inscriptions/students/{classe}', [InscriptionController::class, 'studentsByClasse'])
-    ->name('inscriptions.students');
+    Route::put('/inscriptions/{inscription}', [InscriptionController::class, 'update'])
+        ->name('inscriptions.update');
 
-// IMPORTANTE: antes de /{inscription}
-Route::get('/inscriptions/student-by-matricula', [InscriptionController::class, 'studentByMatricula'])
-    ->name('inscriptions.student-by-matricula');
-
-Route::get('/inscriptions/{inscription}', [InscriptionController::class, 'show'])
-    ->name('inscriptions.show');
-
-Route::get('/inscriptions/{inscription}/edit', [InscriptionController::class, 'edit'])
-    ->name('inscriptions.edit');
-
-Route::put('/inscriptions/{inscription}', [InscriptionController::class, 'update'])
-    ->name('inscriptions.update');
-
-Route::delete('/inscriptions/{inscription}', [InscriptionController::class, 'destroy'])
-    ->name('inscriptions.destroy');
+    Route::delete('/inscriptions/{inscription}', [InscriptionController::class, 'destroy'])
+        ->name('inscriptions.destroy');
 
 
     // Anos Académicos ////////////////////////////////
@@ -354,6 +369,12 @@ Route::delete(
 )->name('annees-scolaires.destroy');
 
 
+    // =====================================================
+    // ATTENDANCE - CONTROLO DE ACESSO
+    // =====================================================
+    Route::get('/attendance/confirm-access', [AttendanceController::class, 'confirmAccess'])->name('attendance.confirm.access');
+    Route::post('/attendance/verify-access', [AttendanceController::class, 'verifyAccess'] )->name('attendance.verify.access');
+
     // ATTENDANCE
 
     // Página de registo
@@ -364,6 +385,12 @@ Route::delete(
 
     // Página da lista de assiduidade
     Route::get('/attendance', [AttendanceController::class, 'listAttendance'])->name('attendance.listAttendance');
+
+    // Página de edição da assiduidade 
+    Route::get('/attendance/{id}/edit', [AttendanceController::class, 'edit']) ->name('attendance.edit'); 
+
+    // // Atualizar assiduidade 
+    Route::put('/attendance/{id}', [AttendanceController::class, 'update']) ->name('attendance.update');
 
     // AJAX - Turmas por nível
     Route::get('/attendance/classes-by-niveau/{niveau}', [AttendanceController::class, 'getClassesByNiveau']);
@@ -377,14 +404,15 @@ Route::delete(
     // AJAX - Lista de assiduidade por turma
     Route::get('/attendance/attendance-by-classe/{classe}', [AttendanceController::class, 'getAttendanceByClasse']);
     
-    // Notas
-    Route::get('/notes/create', [NoteController::class, 'create'])->name('notes.create');
-    Route::post('/notes/store', [NoteController::class, 'store'])->name('notes.store');
-    Route::get('/matieres-by-niveau/{niveau}', [MatiereController::class, 'getMatieresByNiveau']);
-    Route::get('/notes', [NoteController::class, 'listenotes'])->name('notes.listenotes');
-    Route::get('/eleves/{id}/notes/edit', [NoteController::class, 'editByEleve']);
-    Route::post('/eleves/{id}/notes/update', [NoteController::class, 'updateByEleve']);
-
+    // Página de assiduidade para pais
+    Route::middleware(['auth'])
+    ->get(
+        '/parent/attendance',
+        [AttendanceController::class, 'parentAttendance']
+    )
+    ->name('parent.attendance');
+    
+    
     // Pais
     Route::get('/parents/search', [ParentController::class, 'search'])->name('parents.search');
     Route::get('/parents/create', [ParentController::class, 'create'])->name('parents.create');
@@ -401,6 +429,179 @@ Route::delete(
     Route::get('/estatisticas/docentes-por-formacao', [StatisticsController::class, 'professorPorMatiere'])->name('estatistics.professorpormatiere');
     Route::get('/estatisticas/eventos-por-sala', [StatisticsController::class, 'eventosPorSala'])->name('estatistics.eventosporsala');
 
+    /*
+    |--------------------------------------------------------------------------
+    | RELATÓRIOS
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('reports')
+    ->name('reports.')
+    ->middleware('auth')
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/dashboard', [ReportController::class, 'dashboard'])
+            ->name('dashboard');
+
+        /*
+        |--------------------------------------------------------------------------
+        | ACADÉMICO
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('academic')
+            ->name('academic.')
+            ->group(function () {
+
+                Route::get('/', [ReportController::class, 'academic'])
+                    ->name('index');
+
+                Route::get('/average-class', [ReportController::class, 'averageClass'])
+                    ->name('average.class');
+
+                Route::get('/average-subject', [ReportController::class, 'averageSubject'])
+                    ->name('average.subject');
+
+                Route::get('/best-students', [ReportController::class, 'bestStudents'])
+                    ->name('best.students');
+
+                Route::get('/risk-students', [ReportController::class, 'riskStudents'])
+                    ->name('risk.students');
+
+                Route::get('/class-bulletins', [ReportController::class, 'classBulletins'])
+                    ->name('class.bulletins');
+
+                // PDF Reports
+                Route::get('/best-students/pdf', [ReportController::class, 'bestStudentsPdf'])->name('best.students.pdf');
+
+                Route::get('/risk-students/pdf', [ReportController::class, 'riskStudentsPdf'])->name('risk.students.pdf');
+
+                Route::get('/average-class/pdf', [ReportController::class, 'academicAverageClassPdf'])->name('average.class.pdf');
+                
+                Route::get('/average-subject/pdf', [ReportController::class, 'averageSubjectPdf'])->name('average.subject.pdf');
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | ASSIDUIDADE
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('attendance')
+        ->name('attendance.')
+        ->group(function () {
+
+            Route::get('/', [ReportController::class, 'attendanceIndex'])
+                ->name('assidIndex');
+
+            Route::get('/attendance-summary', [ReportController::class, 'attendanceSummary'])
+                ->name('summary');
+
+            Route::get('/absent-students', [ReportController::class, 'attendanceAbsentStudents'])
+                ->name('absent.students');
+
+            Route::get('/class', [ReportController::class, 'attendanceClass'])
+                ->name('class');
+
+            Route::get('/monthly', [ReportController::class, 'attendanceMonthly'])
+                ->name('monthly');
+
+            Route::get('/pdf', [ReportController::class, 'attendancePdf'])
+                ->name('pdf');
+            
+            Route::get('/class/pdf', [ReportController::class, 'exportarPdf'])->name('class.pdf');
+            
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | ALUNOS
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('students')
+            ->name('students.')
+            ->group(function () {
+
+                Route::get('/', [ReportController::class, 'students'])
+                    ->name('index');
+
+                Route::get('/list', [ReportController::class, 'studentsList'])
+                    ->name('list');
+
+                Route::get('/active', [ReportController::class, 'studentsActive'])
+                    ->name('active');
+
+                Route::get('/inactive', [ReportController::class, 'studentsInactive'])
+                    ->name('inactive');
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | TURMAS
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('classes')
+            ->name('classes.')
+            ->group(function () {
+
+                Route::get('/', [ReportController::class, 'classes'])
+                    ->name('index');
+
+                Route::get('/list', [ReportController::class, 'classesList'])
+                    ->name('list');
+
+                Route::get('/performance', [ReportController::class, 'classesPerformance'])
+                    ->name('performance');
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | PROFESSORES
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('teachers')
+            ->name('teachers.')
+            ->group(function () {
+
+                Route::get('/', [ReportController::class, 'teachers'])
+                    ->name('index');
+
+                Route::get('/list', [ReportController::class, 'teachersList'])
+                    ->name('list');
+
+                Route::get('/subjects', [ReportController::class, 'teachersSubjects'])
+                    ->name('subjects');
+
+                Route::get('/workload', [ReportController::class, 'teachersWorkload'])
+                    ->name('workload');
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | AJAX
+        |--------------------------------------------------------------------------
+        */
+        Route::get(
+            '/level/{level}/filters',
+            [ReportController::class, 'getFiltersByLevel']
+        )->name('filters.level');
+
+        Route::get(
+            '/classes-by-niveau/{level}',
+            [ReportController::class, 'classesByNiveau']
+        )->name('classes.by.niveau');
+
+        Route::get(
+            '/matieres-by-niveau/{level}',
+            [ReportController::class, 'matieresByNiveau']
+        )->name('matieres.by.niveau');
+
+    });
+    
+
     // Anúncios
     Route::get('/anuncios', [AnuncioController::class, 'anuncios'])->name('anuncios.anuncios');
     Route::get('/anuncios/create', [AnuncioController::class, 'create'])->name('anuncios.create');
@@ -408,9 +609,6 @@ Route::delete(
     Route::get('/anuncios/edit/{id}', [AnuncioController::class, 'edit'])->name('anuncios.edit');
     Route::put('/anuncios/update/{anuncio}', [AnuncioController::class, 'update'])->name('anuncios.update');
     Route::delete('/anuncios/destroy/{anuncio}', [AnuncioController::class, 'destroy'])->name('anuncios.destroy');
-    Route::get('/anuncios/show/{id}', [AnuncioController::class, 'show'])->name('anuncios.show');
-    Route::get('/anuncios/search', [AnuncioController::class, 'search'])->name('anuncios.search');
-    Route::get('/anuncios/anuncios/list', [AnuncioController::class, 'listAnuncio'])->name('anuncios.listanuncios');
     Route::post('/anuncios/export', [AnuncioController::class, 'export'])->name('anuncios.export');
 
     // Logs de Usuário
@@ -428,8 +626,9 @@ Route::delete(
     // Rotas fixas (devem vir antes da rota dinâmica)
     Route::get('/spaces/professor-chat', [SpaceController::class, 'showProfessorChat'])->name('spaces.professor');
     Route::get('/spaces/parents-chat', [SpaceController::class, 'showParentChat'])->name('spaces.parent');
-
-    // Rotas com parâmetros dinâmicos
+    Route::get('/spaces/direction-chat', [SpaceController::class, 'showDirectionChat'])->name('spaces.direction');
+ 
+    // Rotas com parâmetros dinâmicos 
     Route::get('/spaces/{space}/edit', [SpaceController::class, 'edit'])->name('spaces.edit');
     Route::put('/spaces/{space}', [SpaceController::class, 'update'])->name('spaces.update');
     Route::get('/spaces/{space}', [SpaceController::class, 'show'])->name('spaces.show');
@@ -438,11 +637,6 @@ Route::delete(
     // Rotas de mensagens e comentários
     Route::post('/spaces/{space}/message', [SpacePostController::class, 'store'])->name('spaces.message.store');
     Route::post('/spaces/posts/{post}/comment', [SpaceCommentController::class, 'store'])->name('spaces.comment.store');
-
-    // Chat privado entre usuários
-    //Route::get('/chat/private/{user}', [MessageController::class, 'chat']) ->name('chat.private');
-    //Route::post('/chat/private/{user}', [MessageController::class, 'send']) ->name('chat.private.send');
-    //Route::get('/spaces/private', [SpaceController::class, 'showPrivateSpaces'])->name('spaces.private');
 
     // Chat privado
     Route::get('/chat/parents', [MessageController::class, 'listPar']) ->name('chat.listParents');
@@ -475,4 +669,102 @@ Route::delete(
 // Rota de logout
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
+
+
+// =====================================================
+// AUTENTICAÇÃO EXCLUSIVA DOS ALUNOS
+// =====================================================
+
+// Formulário de autenticação
+Route::get('/aluno/login', function () {
+
+    // Se o aluno já estiver autenticado
+    if (session()->has('eleve_id')) {
+        return redirect()->route('eleves.painel');
+    }
+
+    return view('auth.aluno.login');
+
+})->name('aluno.login');
+
+
+// =====================================================
+// AUTENTICAÇÃO EXCLUSIVA DOS ALUNOS
+// =====================================================
+
+Route::prefix('aluno')
+    ->name('aluno.')
+    ->group(function () {
+
+        // Login
+        Route::get('/login', [
+            AlunoAuthenticatedSessionController::class,
+            'create'
+        ])->name('login');
+
+        // Processar login
+        Route::post('/login', [
+            AlunoAuthenticatedSessionController::class,
+            'store'
+        ])->name('login.submit');
+
+        // Rotas protegidas
+        Route::middleware(['aluno.auth'])->group(function () {
+
+            // Painel
+            Route::get('/painel', function () {
+
+                $eleve = \App\Models\Eleve::findOrFail(
+                    session('eleve_id')
+                );
+
+                return view('eleves.painel', compact('eleve'));
+
+            })->name('painel');
+
+            // Logout
+            Route::post('/logout', [
+                AlunoAuthenticatedSessionController::class,
+                'destroy'
+            ])->name('logout');
+
+
+
+            // =====================================================
+            // PERFIL PESSOAL DOS ALUNOS
+            // =====================================================
+
+            // Consultar os próprios dados
+            Route::get('/perfil', [
+                EleveController::class,
+                'meuPerfil'
+            ])->name('perfil');
+
+            // Formulário de edição
+            Route::get('/perfil/editar', [
+                EleveController::class,
+                'editarMeuPerfil'
+            ])->name('perfil.edit');
+
+            // Guardar alterações
+            Route::put('/perfil', [
+                EleveController::class,
+                'atualizarMeuPerfil'
+            ])->name('perfil.update');
+
+            // NOVA ROTA — NOTAS DO PRÓPRIO ALUNO
+            Route::get('/minhas-notas', [EleveController::class, 'minhasNotas'])
+                ->name('notas');
+
+            // Exportar PDF do próprio aluno
+            Route::get('/minhas-notas/exportar-pdf', [
+                EleveController::class,
+                'exportarMeuBoletim'
+            ])->name('exportarBoletim');
+
+        });
+
+     });
+
 require __DIR__.'/auth.php';
+

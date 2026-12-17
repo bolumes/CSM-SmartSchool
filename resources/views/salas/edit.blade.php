@@ -170,27 +170,21 @@ transform:translateY(-20px);
 
     </div>
 
-    <div class="search">
-
-        <input type="text" placeholder="Pesquisar...">
-
-    </div>
-
 </div>
 
 @include('partials.sidebargestacad')
 
 <div class="main-content">
 
-<fieldset style="border-radius:8px;border:2px solid blue;">
+<fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
 
 <legend style="text-align:center">
 
-<h3 style="color:blue;">
+<h4 style="color:blue;">
 
-EDITER SALLE
+Modifier Salle
 
-</h3>
+</h4>
 
 </legend>
 

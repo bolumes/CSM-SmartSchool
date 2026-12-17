@@ -50,8 +50,8 @@
 
     <!-- Conteúdo Principal -->
     <div class="main-content">
-        <fieldset style="border-radius: 8px; border: 2px solid blue">
-            <legend style="text-align: center;"><h3 style="text-align: center; color: blue;">LES PERMISSIONS</h3></legend>
+        <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
+            <legend style="text-align: center;"><h4 style="text-align: center; color: blue;">Les Permissions</h4></legend>
         
         <!-- Container Principal com Imagem e Formulário -->
         <div class="container">

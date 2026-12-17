@@ -7,42 +7,56 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Display the login view.
-     */
-    public function create(): View
+    // Login dos utilizadores
+    public function create()
     {
-        return view('auth.login');
+        return view('home/index');
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
+    // Autenticação dos utilizadores
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+        $request->ensureIsNotRateLimited();
 
-        $request->session()->regenerate();
+        $credentials = $request->only('email', 'password');
 
-        //return redirect()->intended(route('home.welcome', absolute: false));
-        return redirect()->intended(route('home.welcome', absolute: false));
+        if (Auth::attempt(
+            $credentials,
+            $request->boolean('remember')
+        )) {
+
+            // Eliminar eventual sessão de aluno
+            $request->session()->forget([
+                'eleve_id',
+                'eleve_authenticated',
+            ]);
+
+            $request->session()->regenerate();
+
+            RateLimiter::clear($request->throttleKey());
+
+            return redirect()->route('home.welcome');
+        }
+
+        RateLimiter::hit($request->throttleKey());
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'email' => trans('auth.failed'),
+        ]);
     }
 
-    /**
-     * Destroy an authenticated session.
-     */
+    // Logout dos utilizadores
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login');
     }
 }

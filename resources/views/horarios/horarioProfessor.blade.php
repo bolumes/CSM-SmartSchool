@@ -149,15 +149,6 @@
     <div class="logo">
         <img src="../../img/logo.png">
     </div>
-
-    <div class="search">
-        <input
-            type="text"
-            id="searchInput"
-            placeholder="Pesquisar professor..."
-            onkeyup="searchProfessor()"
-        >
-    </div>
 </div>
 
 <!-- OVERLAY -->
@@ -176,7 +167,7 @@
             <div>
                 <h1 class="title">
                     <i class="fas fa-calendar-alt"></i>
-                    Horário dos Professores
+                    Horário
                 </h1>
 
                 <p class="subtitle">
@@ -195,86 +186,108 @@
 
         <!-- TABLE -->
         <div class="table-container">
+                <table id="scheduleTable">
 
-            <table id="scheduleTable">
+    <thead>
+        <tr>
+            <th>Professor</th>
+            <th>Classe</th>
+            <th>Dia de Semana</th>
+            <th>Matière</th>
+            <th>Sala</th>
+            <th>Data</th>
+            <th>Início/Fim</th>
+            <th>Download</th>
+        </tr>
+    </thead>
 
-                <thead>
-                    <tr>
-                        <th>Professor</th>
-                        <th>Matière</th>
-                        <th>Sala</th>
-                        <th>Data</th>
-                        <th>Início/Fim</th>
-                        <th>Download</th>
-                    </tr>
-                </thead>
+    <tbody>
 
-                <tbody>
+    @foreach($professors as $professor)
 
-                @foreach($professors as $professor)
+        @php $hasEvents = false; @endphp
 
-                    @php $hasEvents = false; @endphp
+        @foreach($professor->events as $event)
 
-                    @foreach($professor->events as $event)
+            @foreach($event->progevents as $prog)
 
-                        @foreach($event->progevents as $prog)
+                @php $hasEvents = true; @endphp
 
-                            @php $hasEvents = true; @endphp
+                <tr>
 
-                            <tr>
-                                <td class="professor-name">
-                                    {{ $professor->firstname }} {{ $professor->lastname }}
-                                </td>
+                    <td class="professor-name">
+                        {{ $professor->firstname }}
+                        {{ $professor->lastname }}
+                    </td>
 
-                                <td>{{ $event->matiere->code ?? '-' }}</td>
-                                <td>{{ $prog->sala->name ?? '-' }}</td>
-                                <td>{{ $prog->date }}</td>
+                    <td>
+                        {{ $event->classe->code ?? '-' }}
+                    </td>
 
-                                <!-- ✔ ALTERAÇÃO AQUI -->
-                                <td>
-                                    {{ $prog->start }} - {{ $prog->end }}
-                                </td>
+                    <td>
+                        {{ $prog->day_of_week ?? '-' }}
+                    </td>
 
-                                <td>
-                                    <a href="{{ route('horarios.download', $professor->id) }}"
-                                       class="btn btn-primary">
-                                        <i class="fas fa-file-pdf"></i>
-                                    </a>
-                                </td>
-                            </tr>
+                    <td>
+                        {{ $event->matiere->code ?? '-' }}
+                    </td>
 
-                        @endforeach
+                    <td>
+                        {{ $prog->sala->name ?? '-' }}
+                    </td>
 
-                    @endforeach
+                    <td>
+                        {{ \Carbon\Carbon::parse($prog->date)->format('d-m-Y') }}
+                    </td>
 
-                    @if(!$hasEvents)
+                    <td>
+                        {{ \Carbon\Carbon::parse($prog->start)->format('H:i') }}
+                        -
+                        {{ \Carbon\Carbon::parse($prog->end)->format('H:i') }}
+                    </td>
 
-                        <tr>
-                            <td class="professor-name">
-                                {{ $professor->firstname }} {{ $professor->lastname }}
-                            </td>
+                    <td>
+                        <a href="{{ route('horarios.download', $professor->id) }}"
+                           class="btn btn-primary">
+                            <i class="fas fa-file-pdf"></i>
+                        </a>
+                    </td>
 
-                            <td colspan="3" class="empty-row">
-                                Nenhum horário disponível
-                            </td>
+                </tr>
 
-                            <td>-</td>
+            @endforeach
 
-                            <td>
-                                <a href="{{ route('horarios.download', $professor->id) }}"
-                                   class="btn btn-primary">
-                                    <i class="fas fa-file-pdf"></i>
-                                </a>
-                            </td>
-                        </tr>
+        @endforeach
 
-                    @endif
+        @if(!$hasEvents)
 
-                @endforeach
+            <tr>
 
-                </tbody>
+                <td class="professor-name">
+                    {{ $professor->firstname }}
+                    {{ $professor->lastname }}
+                </td>
 
-            </table>
+                <td colspan="6" class="empty-row">
+                    Nenhum horário disponível
+                </td>
+
+                <td>
+                    <a href="{{ route('horarios.download', $professor->id) }}"
+                       class="btn btn-primary">
+                        <i class="fas fa-file-pdf"></i>
+                    </a>
+                </td>
+
+            </tr>
+
+        @endif
+
+    @endforeach
+
+    </tbody>
+
+</table>
 
         </div>
 

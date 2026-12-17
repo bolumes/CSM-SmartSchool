@@ -1,53 +1,146 @@
-<h2>Professor Schedule</h2>
+<!DOCTYPE html>
+<html lang="pt-PT">
 
-<table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;">
-    <thead>
-        <tr>
-            <th>Professor Name</th>
-            <th>Room</th>
-            <th>Course</th>
-            <th>Description</th>
-            <th>Event Date</th>
-            <th>Start Time</th>
-            <th>End Time</th>
-        </tr>
-    </thead>
+<head>
 
-    <tbody>
+    <meta charset="UTF-8">
 
-    @php
-        $events = $professor->events;
-    @endphp
+    <title>Horário do Professor</title>
 
-    @if($events->count() > 0)
+    <style>
 
-        @foreach($events as $event)
+        body{
+            font-family: Arial, sans-serif;
+            font-size:12px;
+        }
+
+        h2{
+            text-align:center;
+            margin-bottom:20px;
+            color:#1c359d;
+        }
+
+        h3{
+            color:#1c359d;
+            margin-bottom:15px;
+            border-bottom:2px solid #1c359d;
+            padding-bottom:5px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th,
+        td{
+            border:1px solid #000;
+            padding:6px;
+            text-align:center;
+        }
+
+        th{
+            background:#f2f2f2;
+            font-weight:bold;
+        }
+
+        .empty{
+            color:gray;
+            font-style:italic;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h2>Horário do Professor</h2>
+
+    <h3>
+        {{ $professor->firstname }}
+        {{ $professor->lastname }}
+    </h3>
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Classe</th>
+                <th>Dia da Semana</th>
+                <th>Sala</th>
+                <th>Disciplina</th>
+                <th>Data</th>
+                <th>Hora de Início</th>
+                <th>Hora de Fim</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        @php
+            $hasEvents = false;
+        @endphp
+
+        @foreach($professor->events as $event)
+
             @foreach($event->progevents as $room)
 
+                @php
+                    $hasEvents = true;
+                @endphp
+
                 <tr>
-                    <td class="prof">
-                        {{ $professor->firstname }} {{ $professor->lastname }}
+
+                    <td>
+                        {{ $event->classe->code ?? '-' }}
+                    </td>
+                    <td>
+                        {{ $room->day_of_week ?? '-' }}
                     </td>
 
-                    <td>{{ $room->sala->name ?? '' }}</td>
-                    <td>{{ $event->matiere->name ?? '' }}</td>
-                    <td>{{ $event->description }}</td>
-                    <td>{{ $room->data }}</td>
-                    <td>{{ \Carbon\Carbon::parse($room->inicio)->format('H:i') }}</td>
-                    <td>{{ \Carbon\Carbon::parse($room->fim)->format('H:i') }}</td>
+                    <td>
+                        {{ $room->sala->name ?? '-' }}
+                    </td>
+
+                    <td>
+                        {{ $event->matiere->name ?? '-' }}
+                    </td>
+
+                    <td>
+                        {{ \Carbon\Carbon::parse($room->date)->format('d-m-Y') }}
+                    </td>
+
+                    <td>
+                        {{ \Carbon\Carbon::parse($room->start)->format('H:i') }}
+                    </td>
+
+                    <td>
+                        {{ \Carbon\Carbon::parse($room->end)->format('H:i') }}
+                    </td>
+
                 </tr>
 
             @endforeach
+
         @endforeach
 
-    @else
-        <tr>
-            <td class="prof">
-                {{ $professor->firstname }} {{ $professor->lastname }}
-            </td>
-            <td colspan="6">Nenhum evento agendado</td>
-        </tr>
-    @endif
+        @if(!$hasEvents)
 
-    </tbody>
-</table>
+            <tr>
+                <td colspan="6" class="empty">
+                    Nenhum horário agendado para este professor.
+                </td>
+            </tr>
+
+        @endif
+
+        </tbody>
+
+    </table>
+
+</body>
+
+</html>

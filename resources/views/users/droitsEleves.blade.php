@@ -39,9 +39,6 @@
     <div class="navbar">
         <div class="menu-toggle" onclick="toggleMenu()">☰</div>
         <div class="logo" ><img src="../../img/logo.png" ></div>
-        <div class="search">
-            <input type="text" placeholder="Pesquisar...">
-        </div>
     </div>
 
 
@@ -50,8 +47,8 @@
 
     <!-- Conteúdo Principal -->
     <div class="main-content">
-        <fieldset style="border-radius: 8px; border: 2px solid blue">
-            <legend style="text-align: center;"><h3 style="text-align: center; color: blue;">PERMISSIONS ELEVES</h3></legend>
+        <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
+            <legend style="text-align: center;"><h4 style="text-align: center; color: blue;">PERMISSIONS ELEVES</h4></legend>
         
         <!-- Container Principal com Imagem e Formulário -->
         <div class="container">

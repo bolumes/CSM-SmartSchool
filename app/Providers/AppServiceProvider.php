@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,7 +22,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Define a locale do app com base na sessão ou valor padrão
-        App::setLocale(Session::get('locale', config('app.locale')));
+        // Define o idioma da aplicação
+        App::setLocale(
+            Session::get('locale', config('app.locale'))
+        );
+
+        // Forçar HTTPS nos túneis ngrok e Cloudflare
+        $host = request()->getHost();
+
+        if (
+            $host === 'attendee-unpack-cannot.ngrok-free.dev' ||
+            str_ends_with($host, '.trycloudflare.com')
+        ) {
+            URL::forceScheme('https');
+        }
     }
 }

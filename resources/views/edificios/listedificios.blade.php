@@ -90,6 +90,60 @@
         .export-btn:hover {
             background-color: #142a7a;
         }
+
+
+
+        .table-responsive{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+.permission-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.action-icon{
+    width:28px;
+    height:28px;
+    transition:.3s;
+}
+
+.action-icon:hover{
+    transform:scale(1.1);
+}
+
+@media (max-width:768px){
+
+    .main-content{
+        padding:8px;
+    }
+
+    fieldset{
+        padding:5px;
+    }
+
+    .permission-table th{
+        font-size:11px;
+        padding:8px 4px;
+    }
+
+    .permission-table td{
+        font-size:11px;
+        padding:8px 4px;
+    }
+
+    .action-icon{
+        width:22px;
+        height:22px;
+    }
+
+    .export-btn{
+        width:100%;
+        margin-top:10px;
+    }
+}
     </style>
 </head>
 <body>
@@ -103,9 +157,6 @@
     <div class="logo">
         <img src="{{ asset('img/logo.png') }}" alt="Logo">
     </div>
-    <div class="search">
-        <input type="text" placeholder="Pesquisar...">
-    </div>
 </div>
 
 <!-- Sidebar -->
@@ -113,10 +164,8 @@
 
 <!-- MAIN CONTENT -->
 <div class="main-content">
-    <fieldset style="border-radius:8px; border:2px solid blue;">
-        <legend style="text-align:center;">
-            <h3 style="color:blue;">{{ __('messages.List of buildings') }}</h3>
-        </legend>
+    <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
+        <legend style="text-align:center;"> <h4 style="color:blue;">{{ __('messages.List of buildings') }}</h4> </legend>
 
         <div class="container">
             @if(session('success'))
@@ -135,7 +184,6 @@
                     <thead>
                         <tr>
                             <th>{{ __('messages.Name') }}</th>
-                            <th>{{ __('messages.Location') }}</th>
                             <th colspan="3">{{ __('messages.Actions') }}</th>
                         </tr>
                     </thead>
@@ -143,7 +191,6 @@
                         @foreach ($edificios as $edificio)
                             <tr>
                                 <td>{{ $edificio->name }}</td>
-                                <td>{{ $edificio->location }}</td>
 
                                 {{-- Ver Detalhes --}}
                                 <td class="action-icons">

@@ -156,14 +156,34 @@
     <div class="logo">
         <img src="{{ asset('img/logo.png') }}">
     </div>
-
-    <div class="search">
-        <input type="text" placeholder="Pesquisar...">
-    </div>
-
 </div>
 
 @include('partials.sidebargestacad')
+
+<!--
+    ============================================================
+    PERFIS QUE PODEM APENAS CONSULTAR AS NOTAS
+    ============================================================
+-->
+@php
+
+    $user = Auth::guard('web')->user();
+
+    $canEditNotes = $user !== null && in_array(
+        $user->function,
+        [
+            'Admin',
+            'Se_Administratif',
+            'Professeur'
+        ],
+        true
+    );
+
+    $isEleve = !$user
+        && session('eleve_authenticated') === true
+        && session()->has('eleve_id');
+
+@endphp
 
 <!-- MAIN -->
 <div class="main-content">
@@ -171,10 +191,10 @@
     <div class="card-container">
 
         <!-- TITLE -->
-        <h2 class="page-title">
+        <h3 class="page-title">
             <i class="fas fa-user-graduate"></i>
             Lista de Alunos por Classe
-        </h2>
+        </h3>
 
         <!-- FILTER -->
         <div class="filter-box">
@@ -238,6 +258,13 @@
 </div>
 
 <script>
+
+/* =========================
+   PERMISSÃO PARA EDITAR
+========================= */
+
+const canEditNotes = @json($canEditNotes);
+
 
 /* =========================
    MENU SIDEBAR
@@ -357,7 +384,7 @@ document.getElementById('classe_id')
 
     .then(data => {
 
-        console.log(data);
+       console.log(JSON.stringify(data, null, 2));
 
         tableBody.innerHTML = '';
 
@@ -377,6 +404,31 @@ document.getElementById('classe_id')
 
         /* LOOP */
         data.forEach(eleve => {
+
+            /*
+             * BOTÃO EDITAR
+             *
+             * Apenas os utilizadores autorizados
+             * recebem este botão.
+             */
+            let editButton = '';
+
+            if (canEditNotes) {
+
+                editButton = `
+
+                    <a class="btn"
+                       style="background:#16a34a; margin-left:5px;"
+                       href="/eleves/${eleve.id}/notes/edit">
+
+                        <i class="fas fa-edit"></i>
+                        Editar
+
+                    </a>
+
+                `;
+            }
+
 
             tableBody.innerHTML += `
 
@@ -406,9 +458,7 @@ document.getElementById('classe_id')
                     <td align="center">
 
                         <span class="badge">
-
-                            ${eleve.classe?.code ?? '-'}
-
+                            ${eleve.inscriptions?.[0]?.classe?.code ?? '-'}
                         </span>
 
                     </td>
@@ -416,20 +466,11 @@ document.getElementById('classe_id')
                     <!-- ACTION -->
                     <td align="center">
 
-                        <a class="btn"
-                        href="/eleves/${eleve.id}/notes">
+                        <a class="btn" href="/eleves/${eleve.id}/notes">
 
                             <i class="fas fa-chart-bar"></i>
                             Ver Boletim
 
-                        </a>
-
-                        <a class="btn"
-                            style="background:#16a34a; margin-left:5px;"
-                            href="/eleves/${eleve.id}/notes/edit">
-
-                                <i class="fas fa-edit"></i>
-                                Editar
                         </a>
 
                     </td>

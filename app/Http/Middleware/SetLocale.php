@@ -8,29 +8,30 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
-   public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next): Response
     {
-        if ($request->query('lang')) {
+        // Idiomas disponíveis
+        $availableLocales = ['fr', 'pt', 'en'];
 
-            $locale = $request->query('lang');
+        // Verificar se foi selecionado um idioma
+        $lang = $request->query('lang');
 
-            if (in_array($locale, ['fr','pt','en'])) {
-
-                session(['app_locale' => $locale]);
-                app()->setLocale($locale);
-            }
+        if (in_array($lang, $availableLocales, true)) {
+            // Guardar idioma na sessão
+            $request->session()->put('locale', $lang);
         }
 
-        if (session('app_locale')) {
-            app()->setLocale(session('app_locale'));
+        // Recuperar idioma da sessão
+        $locale = $request->session()->get('locale', 'fr');
+
+        // Validar idioma
+        if (!in_array($locale, $availableLocales, true)) {
+            $locale = 'fr';
         }
+
+        // Aplicar idioma ao Laravel
+        app()->setLocale($locale);
 
         return $next($request);
     }
-
 }

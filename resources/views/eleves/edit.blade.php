@@ -7,20 +7,9 @@
 
     <title>CSM-SmartSchool</title>
 
-    <link
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/style1.css') }}"
-    >
-
-    <link
-        rel="icon"
-        href="{{ asset('img/books.png') }}"
-    >
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/style1.css') }}">
+    <link rel="icon" href="{{ asset('img/books.png') }}">
 </head>
 
 <body>
@@ -30,63 +19,18 @@
     ========================================================== -->
 
     <div class="navbar">
-
-        <div
-            class="menu-toggle"
-            onclick="toggleMenu()"
-        >
-            ☰
-        </div>
-
-        <div class="logo">
-            <img
-                src="{{ asset('img/logo.png') }}"
-                alt="CSM-SmartSchool"
-            >
-        </div>
-
-        <div class="search">
-            <input
-                type="text"
-                placeholder="Pesquisar..."
-            >
-        </div>
-
+        <div class="menu-toggle" onclick="toggleMenu()" > ☰ </div>
+        <div class="logo"><img src="{{ asset('img/logo.png') }}" alt="CSM-SmartSchool" ></div>
     </div>
-
-
-    <!-- =========================================================
-         SIDEBAR
-    ========================================================== -->
 
     @include('partials.sidebargestacad')
 
 
-    <!-- =========================================================
-         CONTEÚDO
-    ========================================================== -->
-
     <div class="main-content">
 
-        <fieldset
-            style="
-                border-radius: 8px;
-                border: 2px solid blue;
-            "
-        >
+        <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
 
-            <legend style="text-align: center;">
-
-                <h3
-                    style="
-                        text-align: center;
-                        color: blue;
-                    "
-                >
-                    EDITER ELEVE
-                </h3>
-
-            </legend>
+            <legend style="text-align: center;"> <h4 style="text-align: center; color: blue;"> EDITER ELEVE   </h4> </legend>
 
 
             <div class="container">
@@ -204,7 +148,7 @@
                                 class="form-control"
                                 name="matricula"
                                 value="{{ old('matricula', $eleve->matricula) }}"
-                                required
+                                required readonly
                             >
 
                         </div>
@@ -260,29 +204,29 @@
                         </div>
 
 
-                        <!-- =========================================
-                             DATA DE NASCIMENTO
-                        ========================================== -->
+                       <!-- =========================================
+     DATA DE NASCIMENTO
+========================================== -->
 
-                        <div class="col-md-6">
+<div class="col-md-6">
 
-                            <label
-                                for="data_nascimento"
-                                class="form-label"
-                            >
-                                Data de Nascimento
-                            </label>
+    <label
+        for="data_nascimento"
+        class="form-label"
+    >
+        Data de Nascimento
+    </label>
 
-                            <input
-                                type="date"
-                                id="data_nascimento"
-                                class="form-control"
-                                name="data_nascimento"
-                                value="{{ old('data_nascimento', $eleve->data_nascimento) }}"
-                                required
-                            >
+    <input
+        type="date"
+        id="data_nascimento"
+        class="form-control"
+        name="data_nascimento"
+        value="{{ old('data_nascimento', $eleve->data_nascimento ? \Carbon\Carbon::parse($eleve->data_nascimento)->format('Y-m-d') : '') }}"
+        required
+    >
 
-                        </div>
+</div>
 
 
                         <!-- =========================================
@@ -417,27 +361,176 @@
 
 
 
-                        <!-- =========================================
-                             DESCRIÇÃO
-                        ========================================== -->
+<!-- =========================================
+     EMAIL
+========================================== -->
 
-                        <div class="col-md-12">
+<div class="col-md-6">
 
-                            <label
-                                for="description"
-                                class="form-label"
-                            >
-                                Description
-                            </label>
+    <label
+        for="email"
+        class="form-label"
+    >
+        Email
+        <span style="color:red;">*</span>
+    </label>
 
-                            <textarea
-                                id="description"
-                                class="form-control"
-                                name="description"
-                                rows="5"
-                            >{{ old('description', $eleve->description) }}</textarea>
+    <input
+        type="email"
+        id="email"
+        class="form-control"
+        name="email"
+        value="{{ old('email', $eleve->email) }}"
+        placeholder="Email do aluno"
+        required
+    >
 
-                        </div>
+    @error('email')
+        <small style="color:red;">
+            {{ $message }}
+        </small>
+    @enderror
+
+</div>
+
+
+<!-- =========================================
+     PASSWORD
+========================================== -->
+
+<div class="col-md-6">
+
+    <label for="password" class="form-label">
+        Nova Password
+    </label>
+
+    <div style="position:relative;">
+
+        <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Introduzir nova password"
+            autocomplete="new-password"
+            minlength="6"
+            style="padding-right:45px;"
+        >
+
+        <!-- MOSTRAR / OCULTAR PASSWORD -->
+
+        <button
+            type="button"
+            onclick="togglePassword()"
+            aria-label="Mostrar ou ocultar password"
+            style="
+                position:absolute;
+                right:10px;
+                top:50%;
+                transform:translateY(-50%);
+                background:none;
+                border:none;
+                cursor:pointer;
+                color:#555;
+            "
+        >
+            <i
+                class="fas fa-eye"
+                id="password-icon"
+            ></i>
+        </button>
+
+    </div>
+
+    <small style="color:#666;display:block;margin-top:6px;">
+        <i class="fas fa-info-circle"></i>
+        Deixe em branco para manter a password atual.
+    </small>
+
+
+    <!-- =====================================
+         REDEFINIR PASSWORD
+    ====================================== -->
+
+    <div
+        style="
+            margin-top:15px;
+            padding:12px;
+            background:#fff8e1;
+            border:1px solid #ffc107;
+            border-radius:6px;
+        "
+    >
+
+        <label
+            for="reset_password"
+            style="
+                display:flex;
+                align-items:center;
+                gap:10px;
+                cursor:pointer;
+            "
+        >
+
+            <input
+                type="checkbox"
+                id="reset_password"
+                name="reset_password"
+                value="1"
+                {{ old('reset_password') ? 'checked' : '' }}
+            >
+
+            <span>
+                <i
+                    class="fas fa-key"
+                    style="color:#d97706;"
+                ></i>
+
+                <strong>
+                    Redefinir password para "passer"
+                </strong>
+            </span>
+
+        </label>
+
+        <small
+            style="
+                display:block;
+                margin-top:8px;
+                color:#856404;
+            "
+        >
+            Utilize esta opção quando o aluno esquecer
+            a sua password.
+
+            A password atual será substituída por
+            "passer".
+        </small>
+
+    </div>
+
+
+    <!-- =====================================
+         ERROS
+    ====================================== -->
+
+    @error('password')
+
+        <small style="color:red;display:block;margin-top:5px;">
+            {{ $message }}
+        </small>
+
+    @enderror
+
+    @error('reset_password')
+
+        <small style="color:red;display:block;margin-top:5px;">
+            {{ $message }}
+        </small>
+
+    @enderror
+
+</div>
 
 
                         <!-- =========================================
@@ -526,6 +619,45 @@
                         : "flex";
             }
         }
+
+
+
+
+        /* =====================================================
+   MOSTRAR / OCULTAR PASSWORD
+===================================================== */
+
+function togglePassword()
+{
+    const passwordInput =
+        document.getElementById('password');
+
+    const passwordIcon =
+        document.getElementById('password-icon');
+
+    if (!passwordInput || !passwordIcon) {
+        return;
+    }
+
+    if (passwordInput.type === 'password') {
+
+        passwordInput.type = 'text';
+
+        passwordIcon.classList.remove('fa-eye');
+
+        passwordIcon.classList.add('fa-eye-slash');
+
+    } else {
+
+        passwordInput.type = 'password';
+
+        passwordIcon.classList.remove('fa-eye-slash');
+
+        passwordIcon.classList.add('fa-eye');
+
+    }
+}
+
 
     </script>
 

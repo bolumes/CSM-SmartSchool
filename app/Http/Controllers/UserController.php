@@ -1,11 +1,13 @@
 <?php
 
+
 namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 
 class UserController extends Controller
@@ -167,13 +169,18 @@ class UserController extends Controller
         //dd("Welcome foi acessado!");
         return view('home.welcome'); 
     }
-
-    // Exibe a página de criação de usuários
+    
+    // Exibe a página de criação de utilizadores
     public function create()
     {
-        //dd("Create foi acessado!");
-        return view('users.create'); 
+        // Buscar os encarregados de educação para o formulário dos alunos
+        $parents = User::where('function', 'Parent')
+            ->orderBy('firstname')
+            ->get();
+
+        return view('users.create', compact('parents'));
     }
+
 
     
     public function show(User $user) // Recebe um objeto User como parâmetro
@@ -220,6 +227,7 @@ class UserController extends Controller
                 'Se_Direction',
                 'Se_Administratif',
                 'Se_Financier',
+                'Se_Pedagogique',
                 'Professeur',
                 'Parent',
                 'Eleve',
@@ -230,6 +238,7 @@ class UserController extends Controller
                 'Se_Direction',
                 'Se_Administratif',
                 'Se_Financier',
+                'Se_Pedagogique',
                 'Professeur',
                 'Parent',
                 'Eleve',
@@ -239,6 +248,7 @@ class UserController extends Controller
             'Se_Administratif' => [
                 'Se_Direction',
                 'Se_Financier',
+                'Se_Pedagogique',
                 'Professeur',
                 'Parent',
                 'Eleve',
@@ -297,11 +307,19 @@ class UserController extends Controller
     }
 
     // Mostra detalhes de um único usuário para a direção
-    public function showPerDirection()
+    public function showPerDirection(User $user)
     {
-        $user = auth()->user(); // usuário autenticado
+        $currentUser = auth()->user();
 
-        if (!in_array($user->function, ['Admin', 'Direction'])) {
+        if (!in_array($currentUser->function, [
+            'Admin',
+            'Direction',
+            'Se_Direction',
+            'Se_Administratif',
+            'Se_Financier',
+            'Se_Pedagogique'
+        ])) {
+
             abort(403, 'Acesso não permitido');
         }
 
@@ -341,78 +359,306 @@ class UserController extends Controller
         return view('users.showPerProfessor', compact('user'));
     }
 
-    // Edita os dados do usuário
-    public function edit(User $user)
-    {
-        $currentUser = auth()->user();
 
-        // Não autenticado
-        if (!$currentUser) {
-            abort(403);
-        }
+    //xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
-        // Admin e Direction podem editar utilizadores
-        if (in_array($currentUser->function, ['Admin', 'Direction'])) {
-            return view('users.edit', compact('user'));
-        }
 
-        // Professor, Parent e Eleve só podem editar a própria conta
-        if (
-            in_array($currentUser->function, ['Professeur', 'Parent', 'Eleve'])
-            && $currentUser->id === $user->id
-        ) {
-            return view('users.edit', compact('user'));
-        }
 
-        // Qualquer outra tentativa
-        abort(403, 'Vous n\'êtes pas autorisé à modifier cet utilisateur.');
+/**
+ * Edita os dados de um utilizador.
+ */
+public function edit(User $user)
+{
+    $currentUser = auth()->user();
+
+    if (!$currentUser) {
+        abort(403, 'Acesso não autorizado.');
     }
 
-    // Atualiza os dados do usuário
-    public function update(UserRequest $request, User $user)
-    {
-        $currentUser = auth()->user();
-
-        if (!$currentUser) {
-            abort(403);
-        }
-
-        // Professor / Parent / Eleve
-        // só podem alterar a própria conta
-        if (
-            in_array($currentUser->function, ['Professeur', 'Parent', 'Eleve'])
-            && $currentUser->id !== $user->id
-        ) {
-            abort(403, 'Vous ne pouvez modifier que votre propre compte.');
-        }
-
-        // Admin e Direction podem editar outros utilizadores
-        if (!in_array($currentUser->function, ['Admin', 'Direction'])) {
-
-            // Um utilizador normal NÃO pode alterar a própria função
-            $request->merge([
-                'function' => $user->function,
-            ]);
-        }
-
-        $request->validated();
-
-        $user->update([
-            'firstname'  => $request->input('firstname'),
-            'lastname'   => $request->input('lastname'),
-            'telephone'  => $request->input('telephone'),
-            'address'    => $request->input('address'),
-            'email'      => $request->input('email'),
-            'function'   => $request->input('function'),
-            'password'   => $request->filled('password')
-                ? bcrypt($request->input('password'))
-                : $user->password,
-        ]);
-
-        return redirect()
-            ->route('users.show', $user)
-            ->with('success', 'Utilisateur mis à jour avec succès.');
+    /*
+     * O próprio utilizador pode sempre editar
+     * os seus próprios dados.
+     */
+    if ($currentUser->id === $user->id) {
+        return view('users.edit', compact('user'));
     }
+
+    /*
+     * Funções que cada perfil pode gerir.
+     */
+    $managedFunctions = match ($currentUser->function) {
+
+        /*
+         * ADMIN
+         * Pode gerir todos os utilizadores.
+         */
+        'Admin' => [
+            'Admin',
+            'Direction',
+            'Se_Direction',
+            'Se_Financier',
+            'Se_Administratif',
+            'Se_Pedagogique',
+            'Professeur',
+            'Parent',
+            'Eleve',
+        ],
+
+        /*
+         * DIRECTION
+         * Pode gerir todos, exceto Admin.
+         */
+        'Direction' => [
+            'Direction',
+            'Se_Direction',
+            'Se_Financier',
+            'Se_Administratif',
+            'Se_Pedagogique',
+            'Professeur',
+            'Parent',
+            'Eleve',
+        ],
+
+        /*
+         * SE_ADMINISTRATIF
+         * Pode gerir:
+         * - Se_Direction
+         * - Se_Financier
+         * - Professeur
+         * - Parent
+         * - Eleve
+         */
+        'Se_Administratif' => [
+            'Se_Direction',
+            'Se_Financier',
+            'Se_Pedagogique',
+            'Professeur',
+            'Parent',
+            'Eleve',
+        ],
+
+        /*
+         * Os restantes utilizadores
+         * só podem editar a própria conta.
+         */
+        default => [],
+    };
+
+    /*
+     * Verifica se o utilizador autenticado
+     * pode editar o utilizador selecionado.
+     */
+    if (!in_array($user->function, $managedFunctions)) {
+        abort(
+            403,
+            'Vous n\'êtes pas autorisé à modifier cet utilisateur.'
+        );
+    }
+
+    return view('users.edit', compact('user'));
+}
+
+
+/**
+ * Atualiza os dados de um utilizador.
+ */
+public function update(UserRequest $request, User $user)
+{
+    $currentUser = auth()->user();
+
+    if (!$currentUser) {
+        abort(403, 'Acesso não autorizado.');
+    }
+
+    /*
+     * ==========================================================
+     * 1. DEFINIR AS FUNÇÕES QUE CADA PERFIL PODE GERIR
+     * ==========================================================
+     */
+    $managedFunctions = match ($currentUser->function) {
+
+        /*
+         * ADMIN
+         * Pode gerir todos os utilizadores.
+         */
+        'Admin' => [
+            'Admin',
+            'Direction',
+            'Se_Direction',
+            'Se_Financier',
+            'Se_Administratif',
+            'Se_Pedagogique',
+            'Professeur',
+            'Parent',
+            'Eleve',
+        ],
+
+        /*
+         * DIRECTION
+         * Pode gerir todos, exceto Admin.
+         */
+        'Direction' => [
+            'Direction',
+            'Se_Direction',
+            'Se_Financier',
+            'Se_Administratif',
+            'Se_Pedagogique',
+            'Professeur',
+            'Parent',
+            'Eleve',
+        ],
+
+        /*
+         * SE_ADMINISTRATIF
+         * Pode gerir:
+         * - Se_Direction
+         * - Se_Financier
+         * - Professeur
+         * - Parent
+         * - Eleve
+         */
+        'Se_Administratif' => [
+            'Se_Direction',
+            'Se_Financier',
+            'Se_Pedagogique',
+            'Professeur',
+            'Parent',
+            'Eleve',
+        ],
+
+        /*
+         * Os restantes utilizadores
+         * só podem editar a própria conta.
+         */
+        default => [],
+    };
+
+    /*
+     * ==========================================================
+     * 2. VERIFICAR SE É A PRÓPRIA CONTA
+     * ==========================================================
+     */
+    $isOwnAccount = $currentUser->id === $user->id;
+
+    /*
+     * Se não for a própria conta, verifica
+     * se o utilizador autenticado tem autorização
+     * para gerir a função do utilizador selecionado.
+     */
+    if (
+        !$isOwnAccount &&
+        !in_array($user->function, $managedFunctions)
+    ) {
+        abort(
+            403,
+            'Vous n\'êtes pas autorisé à modifier cet utilisateur.'
+        );
+    }
+
+    /*
+     * ==========================================================
+     * 3. VALIDAR OS DADOS
+     * ==========================================================
+     */
+    $data = $request->validated();
+
+    /*
+     * ==========================================================
+     * 4. PROTEGER O CAMPO "FUNCTION"
+     * ==========================================================
+     *
+     * Apenas ADMIN pode alterar livremente a função.
+     *
+     * Os restantes utilizadores:
+     *
+     * - Não podem alterar a própria função.
+     * - Só podem atribuir funções que tenham autorização
+     *   para gerir.
+     */
+    if ($currentUser->function === 'Admin') {
+
+        /*
+         * ADMIN pode alterar a função livremente.
+         */
+
+    } elseif ($isOwnAccount) {
+
+        /*
+         * O utilizador não pode alterar
+         * a própria função.
+         */
+        $data['function'] = $user->function;
+
+    } else {
+
+        /*
+         * Se estiver a editar outro utilizador,
+         * só pode atribuir uma função que esteja
+         * dentro das suas permissões.
+         */
+        if (
+            isset($data['function']) &&
+            !in_array($data['function'], $managedFunctions)
+        ) {
+            abort(
+                403,
+                'Vous ne pouvez pas attribuer cette fonction.'
+            );
+        }
+    }
+
+    /*
+     * ==========================================================
+     * 5. ATUALIZAR OS DADOS
+     * ==========================================================
+     */
+    $user->update([
+        'firstname' => $data['firstname'] ?? $user->firstname,
+        'lastname' => $data['lastname'] ?? $user->lastname,
+        'telephone' => $data['telephone'] ?? $user->telephone,
+        'address' => $data['address'] ?? $user->address,
+        'email' => $data['email'] ?? $user->email,
+        'function' => $data['function'] ?? $user->function,
+        'description' => $data['description'] ?? $user->description,
+
+        'password' => !empty($data['password'])
+            ? bcrypt($data['password'])
+            : $user->password,
+    ]);
+
+
+    // ==========================================
+    // RÉINITIALISATION DU MOT DE PASSE
+    // ==========================================
+
+    if (
+        $currentUser->function === 'Admin' &&
+        $request->boolean('reset_password')
+    ) {
+        $user->password = Hash::make('P@sser123');
+
+        $user->save();
+    }
+
+
+    /*
+     * ==========================================================
+     * 6. REDIRECIONAR APÓS ATUALIZAÇÃO
+     * ==========================================================
+     */
+    return redirect()
+        ->route('users.show', $user)
+        ->with(
+            'success',
+            'Utilisateur mis à jour avec succès.'
+        );
+}
+
+
+
+    //F I M xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+   
 
     // Atualiza as permissões de chat do usuário
 
@@ -587,7 +833,7 @@ public function destroy(User $user)
         // Exibe a página de direitos dos usuários para a direção
         public function droitDirection()
         {
-            $users = User::whereIn('function', ['Admin', 'Direction'])->get();
+            $users = User::whereIn('function', ['Admin', 'Direction', 'Se_Direction', 'Se_Administratif', 'Se_Financier', 'Se_Pedagogique'])->get();
 
             return view('users.droitsDirection', compact('users'));
         }

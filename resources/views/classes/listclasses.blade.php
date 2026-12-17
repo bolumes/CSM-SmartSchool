@@ -103,18 +103,15 @@
     <div class="logo">
         <img src="{{ asset('img/logo.png') }}" alt="Logo">
     </div>
-    <div class="search">
-        <input type="text" placeholder="Pesquisar...">
-    </div>
 </div>
 
 @include('partials.sidebargestacad')
 
 <!-- MAIN CONTENT -->
 <div class="main-content">
-    <fieldset style="border-radius:8px; border:2px solid blue;">
+    <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
         <legend style="text-align:center;">
-            <h3 style="color:blue;">{{ __('messages.List of classes') }}</h3>
+            <h4 style="color:blue;">{{ __('messages.List of classes') }}</h4>
         </legend>
 
         <div class="container">
@@ -134,7 +131,6 @@
                     <thead>
                         <tr>
                             <th>{{ __('messages.Class Code') }}</th>
-                            <th>{{ __('messages.Class Name') }}</th>
                             <th colspan="3">{{ __('messages.Actions') }}</th>
                         </tr>
                     </thead>
@@ -142,7 +138,6 @@
                         @foreach ($classes as $classe)
                             <tr>
                                 <td>{{ $classe->code }}</td>
-                                <td>{{ $classe->name }}</td>
 
                                 {{-- Ver Detalhes --}}
                                 <td class="action-icons">

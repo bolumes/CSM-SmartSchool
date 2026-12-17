@@ -103,7 +103,7 @@ $canChatAdministration = $user?->chat_direction;
         <div class="submenu">
 
             <!-- GROUP -->
-            <a href="#">
+            <a href="{{ route('spaces.direction') }}">
                 <i class="fas fa-comments"></i>
                 {{ __('messages.Group') }}
             </a>

@@ -20,11 +20,16 @@ class Eleve extends Model
         'sexo',
         'endereco',
         'telefone',
+        'email',
+        'password',
     ];
 
+      
     protected $casts = [
         'data_nascimento' => 'date',
+        'password' => 'hashed',
     ];
+
 
 
     /*

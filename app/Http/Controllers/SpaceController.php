@@ -117,4 +117,41 @@ class SpaceController extends Controller
         // Retorna a view específica para parents
         return view('spaces.parent', compact('space'));
     }
+
+    
+    // Mostra o chat específico para direction.
+    public function showDirectionChat()
+    {
+        $user = auth()->user();
+
+        // Verifica permissão de acesso: função Direction/Admin OU permissão individual chat_direction = true
+        if (!in_array($user->function, ['Direction', 'Admin']) && !$user->chat_direction) {
+            abort(403, 'Acesso restrito.');
+        }
+
+        // Cria ou recupera o espaço "Chat Direction"
+        $space = Space::firstOrCreate(
+            ['name' => 'Chat Direction'],
+            [
+                'description' => 'Espaço para troca de mensagens entre direção',
+                'created_by'  => $user->id
+            ]
+        );
+
+        // Garante que o usuário atual seja membro do espaço
+        if (!$space->users->contains($user->id)) {
+            $space->users()->attach($user->id);
+        }
+
+        // Carrega as relações necessárias
+        $space->load([
+            'posts.user',
+            'posts.comments.user',
+            'posts.attachments',
+            'creator'
+        ]);
+
+        // Retorna a view específica para direction
+        return view('spaces.direction', compact('space'));
+    }
 }

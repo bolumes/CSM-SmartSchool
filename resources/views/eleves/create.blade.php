@@ -248,69 +248,19 @@
 
 <div class="navbar">
 
-    <div
-        class="menu-toggle"
-        onclick="toggleMenu()"
-    >
-        ☰
-    </div>
-
-
-    <div class="logo">
-
-        <img
-            src="{{ asset('img/logo.png') }}"
-            alt="CSM-SmartSchool"
-        >
-
-    </div>
-
-
-    <div class="search">
-
-        <input
-            type="text"
-            placeholder="Pesquisar..."
-        >
-
-    </div>
+    <div class="menu-toggle" onclick="toggleMenu()" >  ☰  </div>
+    <div class="logo"> <img src="{{ asset('img/logo.png') }}" alt="CSM-SmartSchool" > </div>
 
 </div>
-
-
-<!-- =========================================================
-     SIDEBAR
-========================================================= -->
 
 @include('partials.sidebargestacad')
 
 
-<!-- =========================================================
-     CONTEÚDO
-========================================================= -->
-
 <div class="main-content">
 
-    <fieldset
-        style="
-            border-radius: 8px;
-            border: 2px solid blue;
-            padding: 20px;
-        "
-    >
+    <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
 
-        <legend style="text-align: center;">
-
-            <h3 style="color: blue;">
-
-                <i class="fas fa-user-plus"></i>
-
-                CRIAR NOVO ALUNO
-
-            </h3>
-
-        </legend>
-
+        <legend style="text-align: center;">  <h4 style="color: blue;">  <i class="fas fa-user-plus"></i> CRIAR NOVO ALUNO </h4> </legend>
 
         <div class="container">
 
@@ -678,6 +628,61 @@
                         </div>
 
                     </div>
+
+
+                    <!-- =================================================
+     LINHA 5 - EMAIL E PASSWORD
+================================================= -->
+
+<div class="form-row">
+
+    <!-- EMAIL -->
+
+    <div class="form-group">
+
+        <label for="email">
+            Email
+            <span style="color:red;">*</span>
+        </label>
+
+        <input
+            type="email"
+            name="email"
+            id="email"
+            class="form-control"
+            value="{{ old('email') }}"
+            placeholder="Email do aluno"
+            required
+        >
+
+    </div>
+
+
+    <!-- PASSWORD -->
+
+    <div class="form-group">
+
+        <label for="password">
+            Password
+        </label>
+
+        <input
+            type="text"
+            id="password"
+            class="form-control matricula-readonly"
+            value="passer"
+            readonly
+        >
+
+        <small style="color:#666; margin-top:5px;">
+            <i class="fas fa-info-circle"></i>
+            Password inicial: passer.
+            O aluno poderá alterá-la posteriormente.
+        </small>
+
+    </div>
+
+</div>
 
 
                     <!-- =================================================

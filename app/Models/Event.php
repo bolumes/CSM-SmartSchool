@@ -13,6 +13,7 @@ class Event extends Model
         'type',
         'matiere_id',
         'professor_id',
+        'classe_id',
     ];
 
     // Relacionamento com Matiere
@@ -27,8 +28,16 @@ class Event extends Model
         return $this->belongsTo(Professor::class, 'professor_id');
     }
 
+    // Relacionamento com Progevent
     public function progevents()
     {
         return $this->hasMany(Progevent::class);
+    }
+
+    // Relacionamento com Classe
+
+    public function classe()
+    {
+        return $this->belongsTo(Classe::class);
     }
 }

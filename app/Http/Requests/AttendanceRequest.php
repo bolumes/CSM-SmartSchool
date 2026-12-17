@@ -32,11 +32,7 @@ class AttendanceRequest extends FormRequest
                 'exists:matieres,id'
             ],
 
-            'professor_id' => [
-                'required',
-                'exists:professors,id'
-            ],
-
+    
             'lesson_number' => [
                 'required',
                 'integer',
@@ -48,13 +44,13 @@ class AttendanceRequest extends FormRequest
                 'date'
             ],
 
-            'attendance' => [
+            'attendances' => [
                 'required',
                 'array',
                 'min:1'
             ],
 
-            'attendance.*' => [
+            'attendances.*' => [
                 'required',
                 'in:present,absent,late,justified'
             ],
@@ -87,8 +83,6 @@ class AttendanceRequest extends FormRequest
             'matiere_id.required' => 'Selecione a disciplina.',
 
             'matiere_id.exists' => 'A disciplina selecionada não existe.',
-
-            'professor_id.required' => 'Selecione o professor.',
 
             'lesson_number.required' => 'Informe o número da aula.',
 

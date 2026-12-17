@@ -14,7 +14,7 @@ class Note extends Model
     protected $fillable = [
         'eleve_id',
         'matiere_id',
-        'professor_id',
+        'user_id',
         'nota',
         'trimestre',
         'ano_letivo',
@@ -38,11 +38,11 @@ class Note extends Model
     }
 
     /**
-     * Relacionamento com a tabela professors (professor que lançou a nota)
+     * Relacionamento com a tabela users (usuário que lançou a nota)
      */
-    public function professor()
+    public function user()
     {
-        return $this->belongsTo(Professor::class);
+        return $this->belongsTo(User::class);
     }
 
     public function classe()

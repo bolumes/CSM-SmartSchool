@@ -2,12 +2,14 @@
 
 return [
     // SibeBar Login
-    'welcome' => 'Bienvenue au Csm-SmartSchool',
+    'welcome' => 'Csm-SmartSchool',
     'platform' => 'Plateforme de Gestion - Complexe scolaire Multinational',
     'Home' => 'Accueil',
     'About' => 'À propos',
     'Contact' => 'Contact',
     'Login' => 'Connexion',
+    'Student Login' => 'Connexion Étudiant',
+    'Name' => 'Nom',
 
     // Sidebar  Welcome
     'News' => 'Anonces',
@@ -193,6 +195,8 @@ return [
     'Excused' => 'Justifiées',
     'Inscription' => 'Inscription',
     'Academic Year' => 'Année Académique',
+    'Affect Professor' => 'Affect Professeur',
+    'Reports' => 'Rapports'
     
 ];
 

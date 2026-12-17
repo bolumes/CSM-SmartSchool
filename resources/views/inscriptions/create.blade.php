@@ -15,15 +15,9 @@
         rel="stylesheet"
     >
 
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/style1.css') }}"
-    >
+    <link rel="stylesheet"href="{{ asset('css/styleIns.css') }}">
 
-    <link
-        rel="icon"
-        href="{{ asset('img/books.png') }}"
-    >
+    <link rel="icon"href="{{ asset('img/books.png') }}">
 
     <style>
 
@@ -536,15 +530,6 @@
 
         </div>
 
-        <div class="search">
-
-            <input
-                type="hidden"
-                placeholder="Pesquisar..."
-            >
-
-        </div>
-
     </div>
 
 
@@ -557,27 +542,20 @@
 
     <div class="main-content">
 
-        <fieldset
-            style="
-                border-radius:8px;
-                border:2px solid #0b5ed7;
-            "
-        >
+        <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
 
             <legend style="text-align:center;">
 
-                <h3
+                <h4
                     style="
                         text-align:center;
                         color:#0b5ed7;
                     "
                 >
 
-                    <i class="fas fa-user-plus"></i>
-
                     Nova Inscrição
 
-                </h3>
+                </h4>
 
             </legend>
 

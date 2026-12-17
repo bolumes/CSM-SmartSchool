@@ -17,105 +17,83 @@ class InscriptionController extends Controller
      * Lista inscrições
      */
     public function index(Request $request)
-    {
-        $query = Inscription::with([
-            'eleve',
-            'classe',
-            'anneeScolaire'
-        ]);
+{
+    $query = Inscription::with([
+        'eleve',
+        'classe',
+        'anneeScolaire'
+    ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Pesquisa
-        |--------------------------------------------------------------------------
-        */
+    if ($request->filled('classe_id')) {
 
-        if ($request->filled('search')) {
-
-            $search = $request->search;
-
-            $query->whereHas('eleve', function ($q) use ($search) {
-
-                $q->where('matricula', 'like', "%{$search}%")
-                    ->orWhere('nome', 'like', "%{$search}%")
-                    ->orWhere('apelido', 'like', "%{$search}%");
-
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filtro por ano letivo
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->filled('annee_scolaire_id')) {
-
-            $query->where(
-                'annee_scolaire_id',
-                $request->annee_scolaire_id
-            );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Filtro por classe
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->filled('classe_id')) {
-
-            $query->where(
-                'classe_id',
-                $request->classe_id
-            );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Paginação
-        |--------------------------------------------------------------------------
-        */
-
-        $inscriptions = $query
-            ->latest('id')
-            ->paginate(15)
-            ->withQueryString();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Apenas anos letivos ativos
-        |--------------------------------------------------------------------------
-        |
-        | Como o sistema permite apenas UM ano ativo,
-        | normalmente será retornado apenas um registo.
-        |
-        */
-
-        $anneesScolaires = AnneeScolaire::where('ativo', true)
-            ->orderByDesc('data_inicio')
-            ->get();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Classes
-        |--------------------------------------------------------------------------
-        */
-
-        $classes = Classe::orderBy('level')
-            ->orderBy('name')
-            ->get();
-
-        return view(
-            'inscriptions.index',
-            compact(
-                'inscriptions',
-                'anneesScolaires',
-                'classes'
-            )
+        $query->where(
+            'classe_id',
+            $request->classe_id
         );
+
     }
 
+    if ($request->filled('annee_scolaire_id')) {
+
+        $query->where(
+            'annee_scolaire_id',
+            $request->annee_scolaire_id
+        );
+
+    }
+
+    if ($request->filled('search')) {
+
+        $search = $request->search;
+
+        $query->whereHas(
+            'eleve',
+            function ($q) use ($search) {
+
+                $q->where(
+                        'matricula',
+                        'like',
+                        "%{$search}%"
+                    )
+                  ->orWhere(
+                        'nome',
+                        'like',
+                        "%{$search}%"
+                    )
+                  ->orWhere(
+                        'apelido',
+                        'like',
+                        "%{$search}%"
+                    );
+            }
+        );
+
+    }
+
+    $inscriptions = $query
+        ->latest()
+        ->paginate(15)
+        ->withQueryString();
+
+    $anneesScolaires = AnneeScolaire::orderByDesc(
+        'data_inicio'
+    )->get();
+
+    $classes = Classe::orderBy(
+        'level'
+    )->orderBy(
+        'name'
+    )->get();
+
+    return view(
+        'inscriptions.listinscription',
+        compact(
+            'inscriptions',
+            'anneesScolaires',
+            'classes'
+        )
+    );
+}
 
     /**
      * Formulário de nova inscrição
@@ -247,28 +225,24 @@ class InscriptionController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        Inscription::create([
+        $inscription = Inscription::create([
 
-            'eleve_id' =>
-                $validated['eleve_id'],
+            'eleve_id' => $validated['eleve_id'],
 
-            'classe_id' =>
-                $validated['classe_id'],
+            'classe_id' => $validated['classe_id'],
 
-            'annee_scolaire_id' =>
-                $validated['annee_scolaire_id'],
+            'annee_scolaire_id' => $validated['annee_scolaire_id'],
 
-            'data_inscricao' =>
-                now(),
+            'data_inscricao' => now(),
 
         ]);
 
-
+        
         /*
         |--------------------------------------------------------------------------
         | Redirecionar
         |--------------------------------------------------------------------------
-        */
+        
 
         return redirect()
             ->route('inscriptions.index')
@@ -276,7 +250,28 @@ class InscriptionController extends Controller
                 'success',
                 'Inscrição realizada com sucesso!'
             );
+        */
+        
+        return redirect()->route(
+            'inscriptions.receipt',
+            $inscription->id
+        );
+
     }
+
+    public function receipt(Inscription $inscription)
+    {
+        $inscription->load([
+            'eleve',
+            'classe',
+            'anneeScolaire'
+        ]);
+
+        return view(
+            'inscriptions.receipt',
+            compact('inscription'));
+    }
+ 
 
 
     /**
@@ -490,7 +485,7 @@ class InscriptionController extends Controller
             'inscriptions.edit',
             compact(
                 'inscription',
-                'anneesScolares',
+                'anneesScolaires',
                 'levels',
                 'classes'
             )
@@ -501,10 +496,7 @@ class InscriptionController extends Controller
     /**
      * Atualizar inscrição
      */
-    public function update(
-        Request $request,
-        Inscription $inscription
-    ) {
+    public function update( Request $request, Inscription $inscription) {
 
         $validated = $request->validate([
 
@@ -591,7 +583,7 @@ class InscriptionController extends Controller
 
 
         return redirect()
-            ->route('inscriptions.index')
+            ->route('inscriptions.show', $inscription)
             ->with(
                 'success',
                 'Inscrição atualizada com sucesso!'

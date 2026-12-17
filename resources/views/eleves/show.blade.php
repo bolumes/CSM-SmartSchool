@@ -227,15 +227,6 @@
 
         </div>
 
-        <div class="search">
-
-            <input
-                type="text"
-                placeholder="Pesquisar..."
-            >
-
-        </div>
-
     </div>
 
 
@@ -252,27 +243,9 @@
 
     <div class="main-content">
 
-        <fieldset
-            style="
-                border-radius: 8px;
-                border: 2px solid blue;
-                padding: 20px;
-            "
-        >
+        <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
 
-            <legend>
-
-                <h3
-                    style="
-                        text-align: center;
-                        color: blue;
-                        padding: 0 15px;
-                    "
-                >
-                    DÉTAILS ÉLÈVE
-                </h3>
-
-            </legend>
+            <legend align="center"> <h4 style="text-align: center; color: blue; padding: 0 15px;"> Detalhes do Aluno </h4> </legend>
 
 
             <!-- =====================================================
@@ -383,19 +356,6 @@
                         <table class="details-table">
 
                             <tbody>
-
-                                <tr>
-
-                                    <th>
-                                        ID
-                                    </th>
-
-                                    <td>
-                                        {{ $eleve->id }}
-                                    </td>
-
-                                </tr>
-
 
                                 <tr>
 

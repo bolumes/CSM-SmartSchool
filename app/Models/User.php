@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Message;
+use App\Models\UserMatiere;
+use App\Models\Matiere;
+use App\Models\Classe;
 
 class User extends Authenticatable
 {
@@ -157,4 +160,42 @@ class User extends Authenticatable
             'receiver_id'
         );
     }
+
+
+    /* =====================================================
+    | PROFESSOR -> MATIÈRES / CLASSES
+    ===================================================== */
+
+    public function userMatieres()
+    {
+        return $this->hasMany(UserMatiere::class);
+    }
+
+
+    public function matieres()
+    {
+        return $this->belongsToMany(
+            Matiere::class,
+            'user_matiere',
+            'user_id',
+            'matiere_id'
+        )->withPivot([
+            'classe_id',
+            'annee_scolaire_id'
+        ]);
+    }
+
+    public function classesEnseignees()
+    {
+        return $this->belongsToMany(
+            Classe::class,
+            'user_matiere',
+            'user_id',
+            'classe_id'
+        )->withPivot([
+            'matiere_id',
+            'annee_scolaire_id'
+        ]);
+    }
+
 }

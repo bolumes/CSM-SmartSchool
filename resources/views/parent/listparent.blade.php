@@ -39,9 +39,6 @@
     <div class="navbar">
         <div class="menu-toggle" onclick="toggleMenu()">☰</div>
         <div class="logo" ><img src="../../img/logo.png" ></div>
-        <div class="search">
-            <input type="text" placeholder="Pesquisar...">
-        </div>
     </div>
 
 
@@ -50,8 +47,8 @@
 
     <!-- Conteúdo Principal -->
     <div class="main-content">
-        <fieldset style="border-radius: 8px; border: 2px solid blue">
-            <legend style="text-align: center;"><h3 style="text-align: center; color: blue;">LISTE DES PARENTS</h3></legend>
+        <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
+            <legend style="text-align: center;"><h4 style="text-align: center; color: blue;">LISTE DES PARENTS</h4></legend>
         
         <!-- Container Principal com Imagem e Formulário -->
         <div class="container">
@@ -70,6 +67,7 @@
                     <tr>
                         <th>Nom</th>
                         <th>Fonction</th>
+                        <th>Educando</th>
                         <th colspan="3">ACTIONS</th>
                     </tr>
                 </thead>
@@ -78,6 +76,36 @@
                         <tr>
                             <td align="center">{{ $user->firstname }}</td>
                             <td align="center">{{ $user->function }}</td>
+
+                            <td align="center">
+
+                                @if($user->function === 'Parent')
+
+                                    @php
+                                        $eleves = \App\Models\Eleve::where('parent_id', $user->id)->get();
+                                    @endphp
+
+                                    @forelse($eleves as $eleve)
+
+                                        {{ $eleve->nome }} {{ $eleve->apelido }}
+
+                                        @if(!$loop->last)
+                                            <br>
+                                        @endif
+
+                                    @empty
+
+                                        -
+                                        
+                                    @endforelse
+
+                                @else
+
+                                    -
+
+                                @endif
+
+                            </td>
             
                             {{-- Botão "Ver Detalhes" (todos podem ver) --}}
                             <td align="center">

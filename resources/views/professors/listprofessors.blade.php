@@ -1,244 +1,282 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CSM-SmartSchool</title>
-    <link rel="stylesheet" href="{{ asset('css/styledroit.css') }}">
+
+    <title>Lista de Professores - CSM-SmartSchool</title>
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ asset('css/style1.css') }}">
     <link rel="icon" href="{{ asset('img/books.png') }}">
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <style>
-        .permission-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #fff;
+        tr {
+            height: 40px;
         }
-        .permission-table th,
-        .permission-table td {
-            padding: 12px 10px;
-            border: 1px solid #dee2e6;
-            text-align: center;
-            vertical-align: middle;
-        }
-        .permission-table th {
-            background-color: #1c359d;
-            color: white;
-            font-weight: bold;
-        }
-        .permission-table tr:hover {
+
+        tbody tr:hover {
             background-color: #afc393;
             cursor: pointer;
+            color: blue;
         }
-        .permission-table tr:hover td {
-            color: #1c359d;
+
+        th {
+            background-color: #1c359d;
+            color: white;
+            padding: 10px;
         }
-        .action-icons a,
-        .action-icons button {
-            display: inline-block;
-            margin: 0 3px;
+
+        td {
+            padding: 5px;
         }
-        .action-icons img {
-            width: 28px;
-            height: 28px;
-            transition: transform 0.2s;
+
+        .action-img {
+            width: 30px;
+            height: 30px;
         }
-        .action-icons img:hover {
-            transform: scale(1.1);
-        }
-        .btn-icon {
-            background: none;
+
+        .export-button {
+            background-color: #1c359d;
+            color: white;
             border: none;
+            padding: 10px 18px;
             cursor: pointer;
-            padding: 0;
+            border-radius: 4px;
         }
+
+        .export-button:hover {
+            background-color: #152875;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
         .small-popup {
             font-size: 16px;
             padding: 20px;
         }
-        .toast {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background-color: #38a169;
-            color: white;
-            padding: 15px 25px;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            z-index: 9999;
-            animation: slideIn 0.5s, fadeOut 0.5s 3.5s forwards;
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeOut {
-            to { opacity: 0; transform: translateY(-20px); display: none; }
-        }
-        .export-btn {
-            background-color: #1c359d;
-            color: white;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            margin-top: 15px;
-            transition: background 0.3s;
-        }
-        .export-btn:hover {
-            background-color: #142a7a;
-        }
     </style>
 </head>
+
 <body>
 
-<div id="overlay" class="overlay"></div>
+    {{-- Navbar --}}
+    <div class="navbar">
 
-<!-- NAVBAR -->
-<div class="navbar">
-    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
-    <div class="logo">
-        <img src="{{ asset('img/logo.png') }}" alt="Logo">
-    </div>
-    <div class="search">
-        <input type="text" placeholder="Pesquisar...">
-    </div>
-</div>
-
-@include('partials.sidebargestacad')
-
-<!-- MAIN CONTENT -->
-<div class="main-content">
-    <fieldset style="border-radius:8px; border:2px solid blue;">
-        <legend style="text-align:center;">
-            <h3 style="color:blue;">LISTE PROFESSEURS</h3>
-        </legend>
-
-        <div class="container">
-            @if(session('success'))
-                <div class="toast">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <div class="form-container" style="overflow-x: auto;">
-                @php
-                    $userFunction = Auth::user()->function;
-                    $isAdminOrDirection = $userFunction === 'Admin' || $userFunction === 'Direction';
-                @endphp
-
-                <table class="permission-table">
-                    <thead>
-                        <tr>
-                            <th>NOM</th>
-                            <th>PRENOM</th>
-                            <th colspan="3">ACTIONS</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($professors as $professor)
-                            <tr>
-                                <td>{{ $professor->firstname }}</td>
-                                <td>{{ $professor->lastname }}</td>
-
-                                {{-- Ver Detalhes --}}
-                                <td class="action-icons">sss
-                                    <a href="{{ route('professors.show', $professor->id) }}" title="Ver Detalhes">
-                                        <img src="{{ asset('img/det.png') }}" alt="Ver">
-                                    </a>
-                                </td>
-
-                                {{-- Editar (Admin/Direction) --}}
-                                @if ($isAdminOrDirection)
-                                    <td class="action-icons">
-                                        <a href="{{ route('professors.edit', $professor->id) }}" title="Editar">
-                                            <img src="{{ asset('img/modif02.png') }}" alt="Editar">
-                                        </a>
-                                    </td>
-                                @else
-                                    <td><span style="color: #ccc;">—</span></td>
-                                @endif
-
-                                {{-- Excluir (Admin/Direction) --}}
-                                @if ($isAdminOrDirection)
-                                    <td class="action-icons">
-                                        <form id="delete-form-{{ $professor->id }}" action="{{ route('professors.destroy', ['professor' => $professor]) }}" method="POST" style="display: none;">
-                                            @csrf
-                                            @method('DELETE')
-                                        </form>
-                                        <button type="button" class="btn-icon" onclick="confirmDelete({{ $professor->id }})" title="Excluir">
-                                            <img src="{{ asset('img/del0.png') }}" alt="Suprimir">
-                                        </button>
-                                    </td>
-                                @else
-                                    <td><span style="color: #ccc;">—</span></td>
-                                @endif
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-
-                <br>
-
-                <form action="{{ route('professors.export') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="export-btn">EXPORTER EM EXCEL</button>
-                </form>
-            </div>
+        <div class="menu-toggle" onclick="toggleMenu()">
+            ☰
         </div>
-    </fieldset>
-</div>
 
-<script>
-    function toggleMenu() {
-        const sidebar = document.getElementById("sidebar");
-        const overlay = document.getElementById("overlay");
-        if (sidebar) sidebar.classList.toggle("open");
-        if (overlay) overlay.classList.toggle("active");
-    }
+        <div class="logo">
+            <img src="{{ asset('img/logo.png') }}" alt="CSM-SmartSchool">
+        </div>
+    </div>
 
-    document.addEventListener("click", function(event) {
-        const sidebar = document.getElementById("sidebar");
-        const toggleBtn = document.querySelector(".menu-toggle");
-        if (sidebar && toggleBtn && !sidebar.contains(event.target) && !toggleBtn.contains(event.target)) {
-            sidebar.classList.remove("open");
+
+    {{-- Sidebar --}}
+    @include('partials.sidebarsettings')
+
+
+    {{-- Conteúdo Principal --}}
+    <div class="main-content">
+
+        <fieldset style="border-top: 1px solid blue;border-bottom: 1px solid blue;border-left: none; border-right: none;
+        ">
+
+            <legend style="text-align: center;">
+                <h4 style="text-align: center; color: blue;">
+                    LISTA DE PROFESSORES
+                </h4>
+            </legend>
+
+
+            <div class="container">
+
+                <div class="form-container">
+
+                    @php
+                        $userFunction = Auth::user()->function ?? null;
+
+                        $isAdminOrDirection =
+                            $userFunction === 'Admin' ||
+                            $userFunction === 'Direction';
+
+                        $loggedInUserId = Auth::id();
+                    @endphp
+
+
+                    {{-- Tabela --}}
+                    <table border="1" style="width: 100%; border-collapse: collapse;">
+
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th colspan="2">ACTIONS</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+
+                            @forelse ($professors as $professor)
+
+                                <tr>
+
+
+                                    {{-- Nome --}}
+                                    <td align="center">
+                                        {{ $professor->lastname }}
+                                    </td>
+
+
+                                    {{-- Primeiro nome --}}
+                                    <td align="center">
+                                        {{ $professor->firstname }}
+                                    </td>
+
+
+                                    {{-- Ver detalhes --}}
+                                    <td align="center">
+
+                                        <a href="#">
+
+                                            <img
+                                                src="{{ asset('img/det.png') }}"
+                                                alt="Ver detalhes"
+                                                class="action-img"
+                                            >
+
+                                        </a>
+
+                                    </td>
+
+
+                                    {{-- Editar --}}
+                                    <td align="center">
+
+                                        @if ($isAdminOrDirection || $loggedInUserId === $professor->id)
+
+                                            <a href="{{ route('users.edit', ['user' => $professor]) }}">
+
+                                                <img
+                                                    src="{{ asset('img/modif02.png') }}"
+                                                    alt="Editar"
+                                                    class="action-img"
+                                                >
+
+                                            </a>
+
+                                        @else
+
+                                            <span style="color: #ccc;">
+                                                —
+                                            </span>
+
+                                        @endif
+
+                                    </td>
+
+                                </tr>
+
+                            @empty
+
+                                <tr>
+
+                                    <td colspan="7" class="empty-message">
+
+                                        <i class="fas fa-user-slash"></i>
+
+                                        Nenhum professor encontrado.
+
+                                    </td>
+
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+
+                    <br>
+
+
+                    {{-- Exportar --}}
+                    <form
+                        action="{{ route('professors.export') }}"
+                        method="GET"
+                    >
+
+                        <button
+                            type="submit"
+                            class="export-button"
+                        >
+
+                            <i class="fas fa-file-excel"></i>
+
+                            EXPORTAR EM EXCEL
+
+                        </button>
+
+                    </form>
+
+
+                </div>
+
+            </div>
+
+        </fieldset>
+
+    </div>
+
+
+    {{-- JavaScript --}}
+    <script>
+
+        function toggleMenu() {
+
+            const sidebar = document.getElementById("sidebar");
             const overlay = document.getElementById("overlay");
-            if (overlay) overlay.classList.remove("active");
-        }
-    });
 
-    function toggleSubmenu(element, event) {
-        if (event) event.preventDefault();
-        element.classList.toggle("open");
-        const submenu = element.nextElementSibling;
-        if (submenu) {
-            submenu.style.display = submenu.style.display === "flex" ? "none" : "flex";
-            if (submenu.style.display === "flex") submenu.style.flexDirection = "column";
-        }
-    }
-
-    function confirmDelete(professorId) {
-        Swal.fire({
-            title: 'Tem certeza?',
-            text: "Essa ação não pode ser desfeita.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sim, excluir!',
-            cancelButtonText: 'Cancelar',
-            customClass: {
-                popup: 'small-popup'
-            },
-            width: '400px'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                document.getElementById('delete-form-' + professorId).submit();
+            if (sidebar) {
+                sidebar.classList.toggle("open");
             }
-        });
-    }
-</script>
+
+            if (overlay) {
+                overlay.classList.toggle("active");
+            }
+        }
+
+
+        function toggleSubmenu(element) {
+
+            element.classList.toggle("open");
+
+            const submenu = element.nextElementSibling;
+
+            if (submenu) {
+
+                submenu.style.display =
+                    submenu.style.display === "flex"
+                        ? "none"
+                        : "flex";
+
+            }
+        }
+
+    </script>
 
 </body>
+
 </html>
+

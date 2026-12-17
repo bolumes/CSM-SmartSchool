@@ -312,14 +312,6 @@ s
         </div>
     </div>
 
-
-    <!-- Search - Centro direita -->
-    <div style="flex:1; display:flex; justify-content:center;">
-        <div class="search" style="max-width:250px; width:100%;">
-            <input type="text" placeholder="Pesquisar..." style="width:100%;">
-        </div>
-    </div>
-
     <!-- Language - Direita -->
     <div style="flex:1; display:flex; justify-content:flex-end;">
         <div class="language-switcher">
@@ -342,12 +334,40 @@ s
         <h2 class="text-primary">{{ __('messages.welcome') }}</h2>
         <p class="text-primary">{{ __('messages.platform') }}</p>
 
-        <!-- Exibe o e-mail do usuário logado -->
-        <p>
-            <strong>{{ Auth::user()->function }}</strong>:
-            <strong>{{ Auth::user()->email }}</strong>
-        </p>
+       <!-- Identificação do utilizador autenticado -->
 
+        @php
+            $user = Auth::user();
+
+            $eleve = null;
+
+            if (
+                !$user &&
+                session('eleve_authenticated') === true &&
+                session('eleve_id')
+            ) {
+                $eleve = \App\Models\Eleve::find(session('eleve_id'));
+            }
+        @endphp
+
+        <p>
+            @if($user)
+
+                <!-- Administrador, Direção, Secretário,
+                    Professor ou Encarregado de Educação -->
+
+                <strong>{{ $user->function }}</strong>:
+                <strong>{{ $user->email }}</strong>
+
+            @elseif($eleve)
+
+                <!-- Aluno autenticado -->
+
+                <strong>Élève</strong>:
+                <strong>{{ $eleve->email }}</strong>
+
+            @endif
+        </p>
         <!-- Carrossel -->
         <div id="carouselExampleIndicators" class="carousel slide">
             <div class="carousel-indicators">
@@ -620,7 +640,12 @@ s
 
         //Função para mudar o idioma
         function changeLanguage(lang) {
-            window.location.href = "?lang=" + lang;
+
+            const url = new URL(window.location.href);
+
+            url.searchParams.set('lang', lang);
+
+            window.location.href = url.toString();
         }
 
         // Marcar idioma atual no select ao carregar a página

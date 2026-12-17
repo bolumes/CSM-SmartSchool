@@ -280,9 +280,6 @@
     <div class="navbar">
         <div class="menu-toggle" onclick="toggleMenu()">☰</div>
         <div class="logo"><img src="img/logo.png" alt="SmartSchool Logo"></div>
-        <div class="search">
-            <input type="hidden" placeholder="Pesquisar...">
-        </div>
     </div>
 
   
@@ -299,7 +296,7 @@
 
 <h2 class="text-center text-primary">Contact Us</h2>
 
-<fieldset style="border: #5833ed 2px solid; border-radius: 10px; padding: 20px; background-color: #f8f9fa;"> 
+<fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
     
  <!-- Nova Seção de Contato Adicionada Aqui -->
  <div class="container my-5">

@@ -1,31 +1,62 @@
 @php
+
+    /*
+    |--------------------------------------------------------------------------
+    | IDENTIFICAÇÃO DO UTILIZADOR
+    |--------------------------------------------------------------------------
+    */
+
+    // Utilizador autenticado pelo Laravel
     $user = auth()->user();
 
+    // Aluno autenticado através da sessão
+    $eleve = null;
+
+    if (
+        !$user &&
+        session('eleve_authenticated') === true &&
+        session()->has('eleve_id')
+    ) {
+        $eleve = \App\Models\Eleve::find(
+            session('eleve_id')
+        );
+    }
+
     /*
     |--------------------------------------------------------------------------
-    | UTILIZADOR AUTENTICADO
+    | AUTENTICAÇÃO
     |--------------------------------------------------------------------------
     */
 
-    $isAuthenticated = $user !== null;
+    $isEleve = $eleve !== null;
 
+    $isAuthenticated = $user !== null || $isEleve;
 
     /*
     |--------------------------------------------------------------------------
-    | FUNÇÕES
+    | PERFIL ATUAL
     |--------------------------------------------------------------------------
     */
 
-    $isAdmin = $user && $user->function === 'Admin';
+    $perfilAtual = $isEleve
+        ? 'Eleve'
+        : ($user?->function);
 
-    $isDirection = $user && $user->function === 'Direction';
+    /*
+    |--------------------------------------------------------------------------
+    | FUNÇÕES ADMINISTRATIVAS
+    |--------------------------------------------------------------------------
+    */
 
-    $isSeDirection = $user && $user->function === 'Se_Direction';
+    $isAdmin = $perfilAtual === 'Admin';
 
-    $isSeAdministratif = $user && $user->function === 'Se_Administratif';
+    $isDirection = $perfilAtual === 'Direction';
 
-    $isSeFinancier = $user && $user->function === 'Se_Financier';
+    $isSeDirection = $perfilAtual === 'Se_Direction';
 
+    $isSeAdministratif = $perfilAtual === 'Se_Administratif';
+
+    $isSeFinancier = $perfilAtual === 'Se_Financier';
 
     /*
     |--------------------------------------------------------------------------
@@ -33,50 +64,46 @@
     |--------------------------------------------------------------------------
     */
 
-    $isAdminOrDirection = $user &&
-        in_array($user->function, [
+    $isAdminOrDirection = in_array(
+        $perfilAtual,
+        [
             'Admin',
-            'Direction'
-        ]);
-
+            'Direction',
+        ],
+        true
+    );
 
     /*
     |--------------------------------------------------------------------------
     | GESTÃO DE ANÚNCIOS
     |--------------------------------------------------------------------------
-    |
-    | Admin
-    | Direction
-    | Se_Direction
-    |
     */
 
-    $canManageAnnouncements = $user &&
-        in_array($user->function, [
+    $canManageAnnouncements = in_array(
+        $perfilAtual,
+        [
             'Admin',
             'Direction',
-            'Se_Direction'
-        ]);
-
+            'Se_Direction',
+        ],
+        true
+    );
 
     /*
     |--------------------------------------------------------------------------
     | GESTÃO DA DIREÇÃO
     |--------------------------------------------------------------------------
-    |
-    | Admin
-    | Direction
-    | Se_Direction
-    |
     */
 
-    $canManageDirection = $user &&
-        in_array($user->function, [
+    $canManageDirection = in_array(
+        $perfilAtual,
+        [
             'Admin',
             'Direction',
-            'Se_Direction'
-        ]);
-
+            'Se_Direction',
+        ],
+        true
+    );
 
     /*
     |--------------------------------------------------------------------------
@@ -84,29 +111,15 @@
     |--------------------------------------------------------------------------
     */
 
-    $isProfessor = $user &&
-        $user->function === 'Professeur';
-
+    $isProfessor = $perfilAtual === 'Professeur';
 
     /*
     |--------------------------------------------------------------------------
-    | PARENT
+    | ENCARREGADO DE EDUCAÇÃO
     |--------------------------------------------------------------------------
     */
 
-    $isParent = $user &&
-        $user->function === 'Parent';
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | ELEVE
-    |--------------------------------------------------------------------------
-    */
-
-    $isEleve = $user &&
-        $user->function === 'Eleve';
-
+    $isParent = $perfilAtual === 'Parent';
 
     /*
     |--------------------------------------------------------------------------
@@ -114,8 +127,8 @@
     |--------------------------------------------------------------------------
     */
 
-    $canChatProfessor = $user &&
-        $user->chat_professor == 1;
+    $canChatProfessor = $user !== null
+        && $user->chat_professor == 1;
 
 @endphp
 
@@ -267,7 +280,7 @@
          GESTÃO CHAT
     ====================================================== -->
 
-    @if($isAuthenticated)
+    @if($user)
 
         <a href="{{ route('home.gestchat') }}">
 
@@ -282,32 +295,33 @@
     @endif
 
 
-    <!-- =====================================================
-         CONFIGURAÇÕES / SETTINGS
-         
-         Todos os utilizadores autenticados
-    ====================================================== -->
+   <!-- =====================================================
+     CONFIGURAÇÕES / SETTINGS
+     TODOS OS UTILIZADORES AUTENTICADOS
+===================================================== -->
 
-    @if($isAuthenticated)
+@if($isAuthenticated)
 
-        <a
-            class="has-submenu"
-            onclick="toggleSubmenu(this)"
-        >
+    <a
+        class="has-submenu"
+        onclick="toggleSubmenu(this)"
+    >
 
-            <span class="icon">⚙️</span>
+        <span class="icon">⚙️</span>
 
-            {{ __('messages.Settings') }}
+        {{ __('messages.Settings') }}
 
-        </a>
+    </a>
 
+    <div class="submenu">
 
-        <div class="submenu">
+        <!-- ==========================================
+             UTILIZADORES NORMAIS
+        =========================================== -->
 
+        @if($user !== null)
 
-            <!-- =================================================
-                 MEUS DADOS
-            ================================================== -->
+            <!-- MEUS DADOS -->
 
             <a href="{{ route('users.show', $user->id) }}">
 
@@ -318,9 +332,7 @@
             </a>
 
 
-            <!-- =================================================
-                 EDITAR MEUS DADOS
-            ================================================== -->
+            <!-- EDITAR MEUS DADOS -->
 
             <a href="{{ route('users.edit', $user->id) }}">
 
@@ -331,9 +343,7 @@
             </a>
 
 
-            <!-- =================================================
-                 CONFIGURAÇÕES DA CONTA
-            ================================================== -->
+            <!-- CONFIGURAÇÕES DA CONTA -->
 
             <a href="{{ route('home.settings') }}">
 
@@ -343,13 +353,43 @@
 
             </a>
 
+        @endif
 
-        </div>
 
-        <hr>
+        <!-- ==========================================
+             ALUNOS
+        =========================================== -->
 
-    @endif
+        @if($isEleve)
 
+            <!-- MEUS DADOS -->
+
+            <a href="{{ route('aluno.perfil') }}">
+
+                <i class="fas fa-user-graduate"></i>
+
+                Meus dados
+
+            </a>
+
+
+            <!-- EDITAR MEUS DADOS -->
+
+            <a href="{{ route('aluno.perfil.edit') }}">
+
+                <i class="fas fa-user-edit"></i>
+
+                Editar meus dados
+
+            </a>
+
+        @endif
+
+    </div>
+
+    <hr>
+
+@endif
 
     <!-- =====================================================
          ACESSO RÁPIDO

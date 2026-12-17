@@ -26,11 +26,6 @@
         <div class="logo">
             <img src="{{ asset('img/logo.png') }}" alt="Logo" >
         </div>
-
-        <div class="search">
-            <input type="hidden" placeholder="Pesquisar...">
-        </div>
-
     </div>
 
 
@@ -41,7 +36,7 @@
     <!-- Conteúdo principal -->
     <div class="main-content">
 
-        <fieldset style="border-radius: 8px; border: 2px solid blue;padding: 20px;">
+        <fieldset style="border-top:1px solid blue; border-bottom:1px solid blue; border-left:none; border-right:none;">
 
             <legend style="text-align: center;">
 

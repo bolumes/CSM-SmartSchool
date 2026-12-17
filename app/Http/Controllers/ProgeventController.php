@@ -102,11 +102,9 @@ class ProgeventController extends Controller
      */
     public function update(UpdateProgeventRequest $request, Progevent $progevent)
     {
-        // Valida os dados do formulário
         $data = $request->validated();
 
-        // Atualiza o registro no banco
-         Progevent::create([
+        $progevent->update([
             'date' => $data['date'],
             'start' => $data['start'],
             'end' => $data['end'],
@@ -115,8 +113,9 @@ class ProgeventController extends Controller
             'day_of_week' => $data['day_of_week'],
         ]);
 
-        // Redireciona com mensagem de sucesso
-        return redirect()->route('progevents.edit', $progevent)->with('success', 'Progevent atualizado com sucesso!');
+        return redirect()
+            ->route('progevents.edit', $progevent)
+            ->with('success', 'Progevent atualizado com sucesso!');
     }
 
     /**

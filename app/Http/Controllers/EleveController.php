@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StoreEleveRequest;
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
@@ -9,6 +10,9 @@ use App\Models\Eleve;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Http\Controllers\NoteController;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class EleveController extends Controller
 {
@@ -484,65 +488,169 @@ class EleveController extends Controller
      * ATUALIZAR ALUNO
      * ==========================================================================
      */
-    public function update(Request $request, Eleve $eleve) {
+     public function update(Request $request, Eleve $eleve)
+{
+    // =====================================================
+    // 1. VALIDAR OS DADOS
+    // =====================================================
 
-        $data = $request->validate([
+    $data = $request->validate([
 
-            'matricula' => [
-                'required',
-                'string',
-                'max:255',
-                'unique:eleves,matricula,' . $eleve->id,
-            ],
+        'matricula' => [
+            'required',
+            'string',
+            'max:255',
+            Rule::unique('eleves', 'matricula')->ignore($eleve->id),
+        ],
 
-            'nome' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+        'nome' => [
+            'required',
+            'string',
+            'max:255',
+        ],
 
-            'apelido' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+        'apelido' => [
+            'required',
+            'string',
+            'max:255',
+        ],
 
-            'data_nascimento' => [
-                'required',
-                'date',
-            ],
+        'data_nascimento' => [
+            'required',
+            'date',
+        ],
 
-            'sexo' => [
-                'required',
-                'string',
-                'max:20',
-            ],
+        'sexo' => [
+            'required',
+            'string',
+            'max:20',
+        ],
 
-            'endereco' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
+        'endereco' => [
+            'nullable',
+            'string',
+            'max:255',
+        ],
 
-            'telefone' => [
-                'nullable',
-                'string',
-                'max:50',
-            ],
-        ]);
+        'telefone' => [
+            'nullable',
+            'string',
+            'max:50',
+        ],
 
-        $eleve->update($data);
+        'parent_id' => [
+            'nullable',
+            Rule::exists('users', 'id')
+                ->where('function', 'Parent'),
+        ],
 
-        return redirect()
-            ->route(
-                'eleves.edit',
-                $eleve
-            )
-            ->with(
-                'success',
-                'Aluno atualizado com sucesso!'
-            );
+        'description' => [
+            'nullable',
+            'string',
+        ],
+
+        // =================================================
+        // EMAIL
+        // =================================================
+
+        'email' => [
+            'required',
+            'email',
+            'max:255',
+            Rule::unique('eleves', 'email')->ignore($eleve->id),
+        ],
+
+        // =================================================
+        // PASSWORD
+        // =================================================
+
+        'password' => [
+            'nullable',
+            'string',
+            'min:6',
+            'max:255',
+        ],
+
+        // =================================================
+        // REDEFINIR PASSWORD
+        // =================================================
+
+        'reset_password' => [
+            'nullable',
+            'boolean',
+        ],
+
+    ]);
+
+
+    // =====================================================
+    // 2. RETIRAR CAMPOS DE CONTROLO
+    // =====================================================
+
+    unset($data['reset_password']);
+
+
+    // =====================================================
+    // 3. VERIFICAR REDEFINIÇÃO DA PASSWORD
+    // =====================================================
+
+    if ($request->boolean('reset_password')) {
+
+        // Redefinir password para "passer"
+
+        $data['password'] = Hash::make('passer');
+
+    } elseif ($request->filled('password')) {
+
+        // Guardar nova password introduzida
+
+        $data['password'] = Hash::make(
+            $request->input('password')
+        );
+
+    } else {
+
+        // Manter a password atual
+
+        unset($data['password']);
+
     }
+
+
+    // =====================================================
+    // 4. ATUALIZAR DADOS DO ALUNO
+    // =====================================================
+
+    $eleve->update($data);
+
+
+    // =====================================================
+    // 5. MENSAGEM DE SUCESSO
+    // =====================================================
+
+    if ($request->boolean('reset_password')) {
+
+        $mensagem = 'Aluno atualizado! A password foi redefinida para passer.';
+
+    } elseif ($request->filled('password')) {
+
+        $mensagem = 'Aluno atualizado! A password foi alterada com sucesso.';
+
+    } else {
+
+        $mensagem = 'Aluno atualizado com sucesso!';
+
+    }
+
+
+    // =====================================================
+    // 6. REDIRECIONAMENTO
+    // =====================================================
+
+    return redirect()
+        ->route('eleves.edit', $eleve)
+        ->with('success', $mensagem);
+}
 
 
     /**
@@ -911,39 +1019,64 @@ class EleveController extends Controller
      * ==========================================================================
      */
     public function getElevesByClasse($id)
-    {
-        $anneeScolaireActive =
-            AnneeScolaire::where(
-                'ativo',
-                true
-            )->first();
+{
+    $user = Auth::user();
 
+    $anneeScolaireActive = AnneeScolaire::where(
+        'ativo',
+        true
+    )->first();
 
-        if (!$anneeScolaireActive) {
+    if (!$anneeScolaireActive) {
+        return response()->json([]);
+    }
 
-            return response()->json([]);
+    $query = Eleve::whereHas(
+        'inscriptions',
+        function ($query) use (
+            $id,
+            $anneeScolaireActive
+        ) {
+
+            $query->where(
+                'classe_id',
+                $id
+            );
+
+            $query->where(
+                'annee_scolaire_id',
+                $anneeScolaireActive->id
+            );
         }
+    );
 
+    /*
+    |--------------------------------------------------------------------------
+    | PARENT
+    |--------------------------------------------------------------------------
+    */
+    if ($user && $user->function === 'Parent') {
 
-        $eleves = Eleve::whereHas(
-            'inscriptions',
-            function ($query) use (
-                $id,
-                $anneeScolaireActive
-            ) {
+        $query->where(
+            'parent_id',
+            $user->id
+        );
+    }
 
-                $query->where(
-                    'classe_id',
-                    $id
-                );
+    /*
+    |--------------------------------------------------------------------------
+    | ELEVE
+    |--------------------------------------------------------------------------
+    */
+    elseif ($user && $user->function === 'Eleve') {
 
-                $query->where(
-                    'annee_scolaire_id',
-                    $anneeScolaireActive->id
-                );
-            }
-        )
+        $query->where(
+            'user_id',
+            $user->id
+        );
+    }
 
+    $eleves = $query
         ->with([
             'inscriptions' => function ($query) use (
                 $anneeScolaireActive
@@ -959,23 +1092,20 @@ class EleveController extends Controller
                 ]);
             }
         ])
-
         ->select([
             'id',
             'matricula',
             'nome',
             'apelido',
+            'parent_id',
         ])
-
         ->orderBy('nome')
-
         ->get();
 
-
-        return response()->json(
-            $eleves
-        );
-    }
+    return response()->json(
+        $eleves
+    );
+}
 
 
     /**
@@ -1038,6 +1168,52 @@ class EleveController extends Controller
             )
         );
     }
+
+
+    /**
+ * ==========================================================================
+ * MINHAS NOTAS — ACESSO EXCLUSIVO DO ALUNO
+ * ==========================================================================
+ */
+public function minhasNotas()
+{
+    // Obter o ID exclusivamente da sessão do aluno autenticado.
+    $eleveId = session('eleve_id');
+
+    // Procurar apenas o próprio aluno.
+    $eleve = Eleve::with([
+        'inscriptions.classe',
+        'inscriptions.anneeScolaire',
+        'notes.matiere',
+    ])->findOrFail($eleveId);
+
+    // Agrupar as notas por trimestre e disciplina.
+    $trimestres = $eleve->notes
+        ->groupBy('trimestre')
+        ->map(function ($notesTrimestre) {
+
+            return $notesTrimestre
+                ->groupBy('matiere_id')
+                ->map(function ($notes) {
+
+                    $media = $notes->avg('nota');
+
+                    return [
+                        'matiere' => $notes->first()->matiere,
+                        'notes' => $notes,
+                        'media' => $media,
+                        'observacao' => $media >= 10
+                            ? 'Validé'
+                            : 'Échec',
+                    ];
+                });
+        });
+
+    return view(
+        'notes.notesEleves',
+        compact('eleve', 'trimestres')
+    );
+}
 
 
     /**
@@ -1183,4 +1359,27 @@ class EleveController extends Controller
             '.xlsx'
         );
     }
+
+
+
+
+        public function exportarMeuBoletim()
+        {
+            // Confirmar sessão do aluno
+            $eleveId = session('eleve_id');
+
+            if (
+                session('eleve_authenticated') !== true ||
+                !$eleveId
+            ) {
+                return redirect()->route('aluno.login');
+            }
+
+            // Obter exclusivamente o aluno da sessão
+            $eleve = Eleve::findOrFail($eleveId);
+
+            // Reutilizar a geração PDF existente
+            return app(NoteController::class)
+                ->exportBulletinPdf($eleve->id);
+        }
 }

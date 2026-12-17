@@ -1,159 +1,196 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CSM-SmartSchool</title>
-    <link rel="stylesheet" href="../css/style1.css"> <!-- Link para o arquivo CSS externo -->
-    <link rel="icon" href="../../img/books.png">
+
+    <link rel="stylesheet" href="{{ asset('css/styledroit.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="icon" href="{{ asset('img/books.png') }}">
+
     <style>
-        /* Estilos adicionais para o botão de pesquisa */
-        tr {
-            height: 40px;
-        }
-
-        tr:hover {
-            height: 40px;
-            background-color: #afc393;
-            cursor: pointer;
-            color: blue;
-        }
-
-        th {
-            background-color: #1c359d;
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #38a169;
             color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 9999;
+            animation: slideIn 0.5s, fadeOut 0.5s 3.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
         }
     </style>
 </head>
+
 <body>
 
-    <!-- Navbar -->
-    <div class="navbar">
-        <div class="menu-toggle" onclick="toggleMenu()">☰</div>
-        <div class="logo" ><img src="../../img/logo.png" ></div>
-        <div class="search">
-            <input type="text" placeholder="Pesquisar...">
-        </div>
+<div id="overlay" class="overlay"></div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+
+    <div class="logo">
+        <img src="{{ asset('img/logo.png') }}" alt="Logo">
     </div>
+</div>
 
-    <!--partials sidebar-->
-   @include('partials.sidebargesteventos')
+@include('partials.sidebargesteventos')
 
+<div class="main-content">
 
-    <!-- Conteúdo Principal -->
-    <div class="main-content">
-        <fieldset style="border-radius: 8px; border: 2px solid blue">
-            <legend style="text-align: center;"><h3 style="text-align: center; color: blue;">DETAILS EVENEMENT</h3></legend>
-        
-        <!-- Container Principal com Imagem e Formulário -->
+    <fieldset style="border-top:1px solid blue; border-bottom:1px solid blue; border-left:none; border-right:none;">
+        <legend style="text-align:center">
+            <h4 style="color:blue">DETAILS EVENEMENT</h4>
+        </legend>
+
         <div class="container">
 
-             <!-- Seção da Imagem -->
-             <div class="form-image">
-                <img src="../../img/det.png" alt="Imagem do Formulário" style="height: 50px; margin-left: 40px;">
+            <div style="text-align:center;">
+                <img src="{{ asset('img/det.png') }}" alt="Détails" style="height:50px;">
             </div>
 
-            <!-- Seção do Formulário -->
-            <div class="form-container">
+            <br>
 
-                <!-- Mensagem flutuante -->
-                @if (session('success'))
-                    <div id="toast-success" class="toast">
-                        {{ session('success') }}
-                    </div>
+            @if(session('success'))
+                <div class="toast">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-                    <style>
-                        .toast {
-                            position: fixed;
-                            top: 20px;
-                            right: 20px;
-                            background-color: #38a169; /* verde */
-                            color: white;
-                            padding: 15px 25px;
-                            border-radius: 8px;
-                            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-                            z-index: 9999;
-                            animation: slideIn 0.5s, fadeOut 0.5s 3.5s forwards;
-                        }
+            <table class="permission-table">
+                <thead>
+                <tr>
+                    <th>ATTRIBUT</th>
+                    <th>VALEUR</th>
+                </tr>
+                </thead>
 
-                        @keyframes slideIn {
-                            from {
-                                opacity: 0;
-                                transform: translateY(-20px);
-                            }
-                            to {
-                                opacity: 1;
-                                transform: translateY(0);
-                            }
-                        }
+                <tbody>
 
-                        @keyframes fadeOut {
-                            to {
-                                opacity: 0;
-                                transform: translateY(-20px);
-                                display: none;
-                            }
-                        }
-                    </style>
-                @endif
+                <tr>
+                    <td><strong>ID</strong></td>
+                    <td>{{ $event->id }}</td>
+                </tr>
 
-               
-                <table border="1" style="width: 100%; margin: 0 auto; border-collapse: collapse;">
-                    <tbody>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold; width: 40%;  background-color: #1c359d; color: white;">ATTRIBUT</td>
-                            <td style="text-align: center; font-weight: bold; width: 40%;  background-color: #1c359d; color: white;">VALEUR</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold; width: 40%;">ID</td>
-                            <td align="center">{{ $event->id }}</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">Type</td>
-                            <td align="center">{{ $event->type }}</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">Matière</td>
-                            <td align="center">{{ $event->matiere->name ?? 'Não definido' }}</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">Professeur</td>
-                            <td align="center">
-                                {{ $event->professor ? $event->professor->firstname . ' ' . $event->professor->lastname : 'Não definido' }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">Date de creation</td>
-                            <td align="center">{{ $event->created_at }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                <tr>
+                    <td><strong>Type</strong></td>
+                    <td>{{ $event->type }}</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Matière</strong></td>
+                    <td>
+                        {{ $event->matiere->name ?? 'Non définie' }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><strong>Professeur</strong></td>
+                    <td>
+                        {{ $event->professor
+                            ? $event->professor->firstname . ' ' . $event->professor->lastname
+                            : 'Non défini' }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><strong>Date de création</strong></td>
+                    <td>{{ $event->created_at }}</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Dernière modification</strong></td>
+                    <td>{{ $event->updated_at }}</td>
+                </tr>
+
+                </tbody>
+            </table>
+
         </div>
+
     </fieldset>
-    </div>
 
-    <!-- Script para Toggle do Menu -->
-    <script>
-        function toggleMenu() {
-            const sidebar = document.getElementById("sidebar");
-            const overlay = document.getElementById("overlay");
+</div>
 
+<script>
+    function toggleMenu() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        if (sidebar) {
             sidebar.classList.toggle("open");
+        }
+
+        if (overlay) {
             overlay.classList.toggle("active");
         }
+    }
 
-        function toggleSubmenu(element) {
-            element.classList.toggle("open");
-            const submenu = element.nextElementSibling;
-            submenu.style.display = submenu.style.display === "flex" ? "none" : "flex";
+    document.addEventListener("click", function(event) {
+
+        const sidebar = document.getElementById("sidebar");
+        const toggleBtn = document.querySelector(".menu-toggle");
+
+        if (
+            sidebar &&
+            toggleBtn &&
+            !sidebar.contains(event.target) &&
+            !toggleBtn.contains(event.target)
+        ) {
+            sidebar.classList.remove("open");
+
+            const overlay = document.getElementById("overlay");
+
+            if (overlay) {
+                overlay.classList.remove("active");
+            }
         }
-    </script>
+    });
+
+    function toggleSubmenu(element, event) {
+
+        if (event) {
+            event.preventDefault();
+        }
+
+        element.classList.toggle("open");
+
+        const submenu = element.nextElementSibling;
+
+        if (submenu) {
+            submenu.style.display =
+                submenu.style.display === "flex"
+                ? "none"
+                : "flex";
+
+            if (submenu.style.display === "flex") {
+                submenu.style.flexDirection = "column";
+            }
+        }
+    }
+</script>
+
 </body>
 </html>
-
-
-
-
-

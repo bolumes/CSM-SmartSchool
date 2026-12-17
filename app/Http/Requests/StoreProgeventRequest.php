@@ -26,19 +26,26 @@ class StoreProgeventRequest extends FormRequest
             'event_id' => 'required|exists:events,id',
             'date' => 'required|date',
             'start' => 'required|date_format:H:i',
-            'end' => 'required|date_format:H:i|after:start_time',
+            'end' => 'required|date_format:H:i|after:start',
+            'day_of_week' => 'required|string|max:20',
         ];
     }
 
-    public function messages()
-        {
-            return [
-                'sala_id.required' => 'A sala é obrigatória.',
-                'event_id.required' => 'O evento é obrigatório.',
-                'date.required' => 'A data é obrigatória.',
-                'start_time.required' => 'A hora de início é obrigatória.',
-                'end_time.required' => 'A hora de término é obrigatória.',
-                'end_time.after' => 'A hora de término deve ser após a hora de início.',
-            ];
-        }   
+    public function messages(): array
+    {
+        return [
+            'sala_id.required' => 'A sala é obrigatória.',
+            'event_id.required' => 'O evento é obrigatório.',
+            'date.required' => 'A data é obrigatória.',
+
+            'start.required' => 'A hora de início é obrigatória.',
+            'start.date_format' => 'A hora de início deve estar no formato HH:mm.',
+
+            'end.required' => 'A hora de término é obrigatória.',
+            'end.date_format' => 'A hora de término deve estar no formato HH:mm.',
+            'end.after' => 'A hora de término deve ser posterior à hora de início.',
+
+            'day_of_week.required' => 'O dia da semana é obrigatório.',
+        ];
+    }   
 }

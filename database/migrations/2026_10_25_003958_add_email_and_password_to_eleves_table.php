@@ -11,8 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('professors', function (Blueprint $table) {
-            $table->string('level')->after('name')->nullable();
+        Schema::table('eleves', function (Blueprint $table) {
+            $table->string('email')->nullable()->unique();
+            $table->string('password')->nullable();
         });
     }
 
@@ -21,8 +22,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('professors', function (Blueprint $table) {
-            $table->dropColumn('apelido'); // Remove o campo apelido
+        Schema::table('eleves', function (Blueprint $table) {
+            $table->dropUnique(['email']);
+            $table->dropColumn(['email', 'password']);
         });
     }
 };

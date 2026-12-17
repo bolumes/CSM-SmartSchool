@@ -75,12 +75,7 @@
 
     <div class="main-content">
 
-        <fieldset
-            style="
-                border-radius:8px;
-                border:2px solid blue;
-            "
-        >
+        <fieldset style="border-top: 2px solid blue; border-bottom: 2px solid blue; border-left: none; border-right: none;">
 
             <legend style="text-align:center;">
 

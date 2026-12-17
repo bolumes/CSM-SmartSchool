@@ -317,24 +317,16 @@
     </div>
 
 
-    <!-- Search - Centro direita -->
-    <div style="flex:1; display:flex; justify-content:center;">
-        <div class="search" style="max-width:250px; width:100%;">
-            <input type="text" placeholder="Pesquisar..." style="width:100%;">
-        </div>
-    </div>
-
     <!-- Language - Direita -->
     <div style="flex:1; display:flex; justify-content:flex-end;">
         <div class="language-switcher">
             <select onchange="changeLanguage(this.value)">
                 <option value="fr">🇫🇷</option>
                 <option value="pt">🇵🇹</option>
-                <option value="en">🇮🇳</option>
+                <option value="en">🇬🇧</option>
             </select>
         </div>
     </div>
-
 </div>
 
 
@@ -344,7 +336,7 @@
 
     <!-- Conteúdo Principal -->
     <div class="main-content" id="main-content">
-        <h2 class="text-primary">{{ __('messages.welcome') }}</h2>
+        <h3 class="text-primary">{{ __('messages.welcome') }}</h3>
         <p class="text-primary">{{ __('messages.platform') }}</p>
 
 

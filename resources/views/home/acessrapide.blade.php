@@ -67,9 +67,6 @@
         <div class="logo">
             <img src="../../img/logo.png">
         </div>
-        <div class="search">
-            <input type="text" placeholder="Pesquisar...">
-        </div>
     </div>
 
     <!-- SIDEBAR -->
@@ -78,8 +75,8 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <div class="main-content">
 
-        <fieldset style="border-radius: 8px; border: 2px solid blue">
-            <legend style="text-align: center;"><h3 style="text-align: center; color: blue;">{{ __('messages.QuickAccess') }}</h3></legend>
+        <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
+            <legend style="text-align: center;"><h4 style="text-align: center; color: blue;">{{ __('messages.QuickAccess') }}</h4></legend>
 
             <div class="container">
                 <div class="form-image">

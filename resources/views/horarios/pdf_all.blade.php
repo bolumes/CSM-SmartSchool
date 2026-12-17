@@ -58,68 +58,95 @@
 
 <h2>Todos Horários dos Professores</h2>
 
-@foreach($professors as $index => $professor)
+@foreach($professors as $professor)
 
-    <h3 style="color:#1c359d;">
+    <h3 style="
+        color:#1c359d;
+        margin-bottom:15px;
+        border-bottom:2px solid #1c359d;
+        padding-bottom:5px;
+    ">
         {{ $professor->firstname }} {{ $professor->lastname }}
     </h3>
 
     <table>
 
         <thead>
-
             <tr>
-                <th>Room</th>
-                <th>Course</th>
-                <th>Description</th>
-                <th>Event Date</th>
-                <th>Start Time</th>
-                <th>End Time</th>
+                <th>Classe</th>
+                <th>Dia da Semana</th>
+                <th>Sala</th>
+                <th>Disciplina</th>
+                <th>Data</th>
+                <th>Hora de Início</th>
+                <th>Hora de Fim</th>
             </tr>
-
         </thead>
 
         <tbody>
 
         @php
-            $events = $professor->events;
             $hasEvents = false;
         @endphp
 
-        @forelse($events as $event)
+        @foreach($professor->events as $event)
 
             @foreach($event->progevents as $room)
 
-                @php $hasEvents = true; @endphp
+                @php
+                    $hasEvents = true;
+                @endphp
 
                 <tr>
 
-                    <td>{{ $room->sala->name ?? '' }}</td>
-                    <td>{{ $event->matiere->name ?? '' }}</td>
-                    <td>{{ $event->description ?? '' }}</td>
-                    <td>{{ $room->data ?? '' }}</td>
-                    <td>{{ \Carbon\Carbon::parse($room->inicio)->format('H:i') }}</td>
-                    <td>{{ \Carbon\Carbon::parse($room->fim)->format('H:i') }}</td>
+                    <td>
+                        {{ $event->classe->code ?? '-' }}
+                    </td>
+                    
+                    <td>
+                        {{ $room->day_of_week ?? '-' }}
+                    </td>
+
+                    <td>
+                        {{ $room->sala->name ?? '-' }}
+                    </td>
+
+                    <td>
+                        {{ $event->matiere->name ?? '-' }}
+                    </td>
+
+                    <td>
+                        {{ \Carbon\Carbon::parse($room->date)->format('d-m-Y') }}
+                    </td>
+
+                    <td>
+                        {{ \Carbon\Carbon::parse($room->start)->format('H:i') }}
+                    </td>
+
+                    <td>
+                        {{ \Carbon\Carbon::parse($room->end)->format('H:i') }}
+                    </td>
 
                 </tr>
 
             @endforeach
 
-        @empty
+        @endforeach
+
+        @if(!$hasEvents)
 
             <tr>
                 <td colspan="6" class="empty">
-                    Nenhum evento agendado
+                    Nenhum horário agendado para este professor.
                 </td>
             </tr>
 
-        @endforelse
+        @endif
 
         </tbody>
 
     </table>
 
-    {{-- 👇 PAGE BREAK (menos no último professor) --}}
     @if(!$loop->last)
         <div class="page-break"></div>
     @endif

@@ -64,12 +64,33 @@
             box-shadow: 0 3px 10px rgba(0,0,0,0.05);
         }
 
-        .trimester-header{
+       .trimester-header{
+            background:#1c359d;
+            color:white;
+            padding:15px 20px;
+            font-size:20px;
+            font-weight:bold;
+
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .btn-edit-trimestre{
             background: #1c359d;
-            color: white;
-            padding: 15px 20px;
-            font-size: 20px;
-            font-weight: bold;
+            color:white;
+            text-decoration:none;
+            padding:8px 14px;
+            border-radius:6px;
+            font-size:14px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:.3s;
+        }
+
+        .btn-edit-trimestre:hover{
+            background: white;
+            color: blue;
         }
 
         table{
@@ -184,6 +205,16 @@
             }
         }
 
+
+        .locked-note{
+            background:#fee2e2;
+            color:#dc2626;
+            padding:8px 12px;
+            border-radius:8px;
+            font-size:13px;
+            font-weight:600;
+        }
+
     </style>
 
 </head>
@@ -236,7 +267,7 @@
 
                 <div>
                     <strong>Classe:</strong>
-                    {{ $eleve->classe->code ?? '-' }}
+                    {{ $eleve->inscriptions->first()?->classe?->code ?? '-' }}
                 </div>
 
             </div>
@@ -278,10 +309,44 @@
 
             <div class="trimester-card">
 
-                <!-- HEADER TRIMESTRE -->
+               <!-- HEADER TRIMESTRE -->
                 <div class="trimester-header">
 
-                    {{ $trimestre }}º Trimestre
+                    <span>
+                        {{ $trimestre }}º Trimestre
+                    </span>
+
+                   @php
+
+                        $user = Auth::guard('web')->user();
+
+                        $isEleve = !$user
+                            && session('eleve_authenticated') === true
+                            && session()->has('eleve_id');
+
+                        $perfilAtual = $isEleve
+                            ? 'Eleve'
+                            : ($user?->function ?? null);
+
+                        $canEdit = in_array(
+                            $perfilAtual,
+                            ['Admin', 'Se_Administratif', 'Professeur'],
+                            true
+                        );
+
+                    @endphp
+
+                    @if($canEdit)
+
+                        <a href="{{ route('notes.edit', $eleve->id) }}"
+                        class="btn-edit-trimestre">
+
+                            <i class="fas fa-edit"></i>
+                            Editar
+
+                        </a>
+
+                    @endif
 
                 </div>
 
@@ -294,7 +359,7 @@
                             <th>Matière</th>
                             <th>Note</th>
                             <th>Moyenne</th>
-                            <th>Observation</th>
+                            <th>Obs</th>
                         </tr>
 
                     </thead>
@@ -331,30 +396,84 @@
                             <!-- NOTES -->
                             <td>
 
-                                @foreach($item['notes'] as $note)
+                                @php
 
-                                    <span>
+                                    $canViewNote = false;
 
-                                        {{ $note->nota }}
+                                    if (
+                                        in_array(
+                                            $perfilAtual,
+                                            ['Admin', 'Se_Administratif'],
+                                            true
+                                        )
+                                    ) {
 
+                                        $canViewNote = true;
+
+                                    }
+                                    elseif ($perfilAtual === 'Professeur') {
+
+                                        $canViewNote = App\Models\UserMatiere::where(
+                                                'user_id',
+                                                Auth::id()
+                                            )
+                                            ->where(
+                                                'matiere_id',
+                                                $item['matiere']->id
+                                            )
+                                            ->exists();
+
+                                    }
+                                    elseif ($perfilAtual === 'Eleve') {
+
+                                        // O aluno pode consultar as notas apresentadas
+                                        // no seu próprio boletim.
+                                        $canViewNote = true;
+
+                                    }
+
+                                @endphp
+
+                                @if($canViewNote)
+
+                                    @foreach($item['notes'] as $note)
+
+                                        <span>
+                                            {{ $note->nota }}
+                                        </span>
+
+                                        @if(!$loop->last)
+                                            ,
+                                        @endif
+
+                                    @endforeach
+
+                                @else
+
+                                    <span class="locked-note">
+                                        🔒 Indisponível
                                     </span>
 
-                                    @if(!$loop->last)
-                                        ,
-                                    @endif
-
-                                @endforeach
+                                @endif
 
                             </td>
 
                             <!-- MOYENNE -->
                             <td>
 
-                                <strong>
+                                @if($canViewNote)
 
-                                    {{ number_format($media, 2) }}
+                                    <strong>
+                                        {{ number_format($media, 2) }}
+                                    </strong>
 
-                                </strong>
+                                @else
+
+                                    <span class="locked-note">
+                                        🔒 Indisponível
+                                    </span>
+
+                                @endif
 
                             </td>
 
@@ -410,24 +529,41 @@
 
         @endforelse
 
-        <!-- BUTTONS -->
-        <div class="btn-area">
+      <!-- BUTTONS -->
+<div class="btn-area">
 
-            <a href="{{ route('notes.listenotes') }}"
-               class="btn-back">
+    <div class="btn-left">
 
-                ← Voltar
+        <a class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Voltar
+        </a>
 
+        @if(session('eleve_authenticated') === true && session()->has('eleve_id'))
+
+            {{-- ALUNO --}}
+            <a href="{{ route('aluno.exportarBoletim') }}"
+               class="btn-export"
+               target="_blank">
+                <i class="fas fa-file-pdf"></i>
+                Exportar PDF
             </a>
 
-            <a href="{{ route('eleves.exportBoletim', $eleve->id) }}"
-               class="btn-export">
+        @else
 
-                ⬇ Exportar Excel
-
+            {{-- ADMINISTRADOR / OUTROS PERFIS --}}
+            <a href="{{ route('notes.exportBulletinPdf', ['eleveId' => $eleve->id]) }}"
+               class="btn-export"
+               target="_blank">
+                <i class="fas fa-file-pdf"></i>
+                Exportar PDF
             </a>
 
-        </div>
+        @endif
+
+    </div>
+
+</div>
 
     </div>
 

@@ -25,6 +25,7 @@ class StoreEventsRequest extends FormRequest
             'type' => 'required|string|max:255',
             'matiere_id' => 'required|integer|max:100',
             'professor_id' => 'required|integer|max:100',
+            'classe_id' => 'required|integer|max:100',
         ];
     }
 

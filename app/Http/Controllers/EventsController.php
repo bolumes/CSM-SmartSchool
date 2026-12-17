@@ -8,6 +8,7 @@ use App\Http\Requests\StoreEventsRequest;
 use App\Http\Requests\UpdateEventsRequest;
 use App\Models\Matiere;
 use App\Models\Professor;
+use App\Models\Classe;
 
 class EventsController extends Controller
 {
@@ -28,14 +29,36 @@ class EventsController extends Controller
         return view('events.search', compact('events'));
     }
 
+    
+    public function getMatieresBClasse($classeId)
+    {
+        $classe = Classe::findOrFail($classeId);
+
+        $matieres = Matiere::where(
+            'level',
+            $classe->level
+        )->get();
+
+        return response()->json($matieres);
+    }
+
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        $matieres = Matiere::all();  // Récupérer toutes les matières
-        $professors = Professor::all();  // Récupérer tous les professeurs
-        return view('events.create', compact('matieres', 'professors'));
+        $matieres = Matiere::all();
+        $professors = Professor::all();
+        $classes = Classe::all();
+
+        return view(
+            'events.create',
+            compact(
+                'matieres',
+                'professors',
+                'classes'
+            )
+        );
     }
 
     /**
@@ -72,17 +95,20 @@ class EventsController extends Controller
      * Show the form for editing the specified resource.
      */
     public function edit(Event $event)
-    {
-        // Carrega as relações "matiere" e "professor"
-        $event->load(['matiere', 'professor']);
+{
+    // Carrega as relações
+    $event->load([
+        'matiere',
+        'professor',
+        'classe'
+    ]);
 
-        // Obtém todos os registros de matérias e professores
-        $matieres = Matiere::all();
-        $professors = Professor::all();
+    $matieres = Matiere::all();
+    $professors = Professor::all();
+    $classes = Classe::all();
 
-        // Retorna a view com os dados carregados
-        return view('events.edit', compact('event', 'matieres', 'professors'));
-    }
+    return view('events.edit', compact('event', 'matieres', 'professors', 'classes'));
+}
 
     /**
      * Update the specified resource in storage.
@@ -98,6 +124,7 @@ class EventsController extends Controller
             'type' => $request->input('type'),
             'matiere_id' => $request->input('matiere_id'),
             'professor_id' => $request->input('professor_id'),
+            'classe_id' => $request->input('classe_id'),
         ]);
 
         // Redireciona com mensagem de sucesso

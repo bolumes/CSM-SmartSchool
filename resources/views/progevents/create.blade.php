@@ -14,9 +14,6 @@
     <div class="navbar">
         <div class="menu-toggle" onclick="toggleMenu()">☰</div>
         <div class="logo" ><img src="../../img/logo.png" ></div>
-        <div class="search">
-            <input type="text" placeholder="Pesquisar...">
-        </div>
 
     </div>
 
@@ -27,7 +24,7 @@
     <!-- Conteúdo Principal -->
     <div class="main-content">
         <fieldset style="border-radius: 8px; border: 2px solid blue">
-            <legend style="text-align: center;"><h3 style="text-align: center; color: blue;">PROG EVENEMENT</h3></legend>
+            <legend style="text-align: center;"><h3 style="text-align: center; color: blue;">PROG EVENNEMENT</h3></legend>
         
         <!-- Container Principal com Imagem e Formulário -->
         <div class="container">
@@ -38,7 +35,7 @@
 
             <!-- Seção do Formulário -->
             <div class="form-container">
-                <form action="{{ route('progevents.create') }}" method="POST">
+                <form action="{{ route('progevents.store') }}" method="POST">
                     @csrf
                        
                     <!-- Mensagem flutuante -->
@@ -94,7 +91,7 @@
 
                     <div class="col-md-6">
                         <label for="date" class="form-label">Date</label>
-                        <input type="date" class="form-control" name="date"  value="{{ old('date') }}">
+                        <input type="date" class="form-control" id="date" name="date"  value="{{ old('date') }}">
                     </div>  
                 
                     <div class="col-md-6">
@@ -133,37 +130,10 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="day_of_week" class="form-label">Dia da Semana</label>
-
-                        <select name="day_of_week" id="day_of_week" class="form-control" required>
-
-                            <option value="">-- Selecionar dia --</option>
-
-                            <option value="monday" {{ old('day_of_week') == 'monday' ? 'selected' : '' }}>
-                                Segunda-feira
-                            </option>
-
-                            <option value="tuesday" {{ old('day_of_week') == 'tuesday' ? 'selected' : '' }}>
-                                Terça-feira
-                            </option>
-
-                            <option value="wednesday" {{ old('day_of_week') == 'wednesday' ? 'selected' : '' }}>
-                                Quarta-feira
-                            </option>
-
-                            <option value="thursday" {{ old('day_of_week') == 'thursday' ? 'selected' : '' }}>
-                                Quinta-feira
-                            </option>
-
-                            <option value="friday" {{ old('day_of_week') == 'friday' ? 'selected' : '' }}>
-                                Sexta-feira
-                            </option>
-
-                            <option value="saturday" {{ old('day_of_week') == 'saturday' ? 'selected' : '' }}>
-                                Sábado
-                            </option>
-
-                        </select>
+                        <label for="day_of_week" class="form-label">
+                            Jour de la semaine
+                        </label>
+                        <input type="text" class="form-control" id="day_of_week" name="day_of_week" readonly required>
                     </div>
                                         
                 
@@ -177,19 +147,69 @@
 
     <!-- Script para Toggle do Menu -->
     <script>
-        function toggleMenu() {
-            const sidebar = document.getElementById("sidebar");
-            const overlay = document.getElementById("overlay");
+    function toggleMenu() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
 
-            sidebar.classList.toggle("open");
-            overlay.classList.toggle("active");
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("active");
+    }
+
+    function toggleSubmenu(element) {
+        element.classList.toggle("open");
+        const submenu = element.nextElementSibling;
+        submenu.style.display =
+            submenu.style.display === "flex" ? "none" : "flex";
+    }
+
+    // Preencher automaticamente o dia da semana
+    document.getElementById('date').addEventListener('change', function () {
+
+        if (!this.value) {
+            document.getElementById('day_of_week').value = '';
+            return;
         }
 
-        function toggleSubmenu(element) {
-            element.classList.toggle("open");
-            const submenu = element.nextElementSibling;
-            submenu.style.display = submenu.style.display === "flex" ? "none" : "flex";
+        const data = new Date(this.value);
+
+        const dias = {
+            0: 'Domingo',
+            1: 'Segunda-feira',
+            2: 'Terça-feira',
+            3: 'Quarta-feira',
+            4: 'Quinta-Feira',
+            5: 'Sexta-Feira',
+            6: 'Sabado'
+        };
+
+        document.getElementById('day_of_week').value =
+            dias[data.getDay()];
+    });
+
+    // Caso exista uma data carregada pelo old()
+    window.addEventListener('load', function () {
+
+        const campoData = document.getElementById('date');
+
+        if (campoData.value) {
+
+            const data = new Date(campoData.value);
+
+            const dias = {
+                0: 'Domingo',
+                1: 'Segunda-feira',
+                2: 'Terça-feira',
+                3: 'Quarta-feira',
+                4: 'Quinta-Feira',
+                5: 'Sexta-Feira',
+                6: 'Sabado'
+            };
+
+            document.getElementById('day_of_week').value =
+                dias[data.getDay()];
         }
-    </script>
+    });
+</script>
+
 </body>
 </html>

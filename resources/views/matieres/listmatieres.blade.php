@@ -101,18 +101,15 @@
     <div class="logo">
         <img src="{{ asset('img/logo.png') }}" alt="Logo">
     </div>
-    <div class="search">
-        <input type="text" placeholder="Pesquisar...">
-    </div>
 </div>
 
 @include('partials.sidebargestacad')
 
 <!-- MAIN CONTENT -->
 <div class="main-content">
-    <fieldset style="border-radius:8px; border:2px solid blue;">
+    <fieldset style="border-top: 1px solid blue; border-bottom: 1px solid blue; border-left: none; border-right: none;">
         <legend style="text-align:center;">
-            <h3 style="color:blue;">LISTES MATIERES</h3>
+            <h4 style="color:blue;">LISTES MATIERES</h4>
         </legend>
 
         <div class="container">

@@ -2,54 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Professor;
-use App\Http\Requests\StoreProfessorRequest;
-use App\Http\Requests\UpdateProfessorRequest;
+use App\Models\User;
+use App\Models\Classe;
+use App\Models\Matiere;
+use App\Models\AnneeScolaire;
 use Illuminate\Http\Request;
+use App\Models\UserMatiere;
+use App\Http\Requests\UserMatiereRequest;
 
 class ProfessorController extends Controller
 {
     /**
-     * Pesquisa professores.
-     */
-    public function search()
-    {
-        $professors = Professor::all();
-
-        return view('professors.search', compact('professors'));
-    }
-
-
-    /**
-     * Formulário para criar professor.
-     */
-    public function create()
-    {
-        return view('professors.create');
-    }
-
-
-    /**
-     * Guardar novo professor.
-     */
-    public function store(StoreProfessorRequest $request)
-    {
-        $validatedData = $request->validated();
-
-        Professor::create($validatedData);
-
-        return redirect()
-            ->route('professors.create')
-            ->with('success', 'Professor created successfully!');
-    }
-
-
-    /**
-     * Lista de professores.
+     * Lista todos os utilizadores cuja função é Professeur.
      */
     public function listprofessors()
     {
-        $professors = Professor::all();
+        $professors = User::where('function', 'Professeur')
+            ->orderBy('lastname')
+            ->orderBy('firstname')
+            ->get();
 
         return view(
             'professors.listprofessors',
@@ -57,11 +28,10 @@ class ProfessorController extends Controller
         );
     }
 
-
     /**
      * Mostrar professor.
      */
-    public function show(Professor $professor)
+    public function show(User $professor)
     {
         return view(
             'professors.show',
@@ -69,229 +39,113 @@ class ProfessorController extends Controller
         );
     }
 
-
-    /**
-     * Formulário de edição.
-     */
-    public function edit(Professor $professor)
-    {
-        /*
-        |--------------------------------------------------------------------------
-        | PROTEÇÃO
-        |--------------------------------------------------------------------------
-        | Admin e Direction não podem ser editados através
-        | do módulo de professores.
-        */
-
-        if (in_array($professor->function, ['Admin', 'Direction'])) {
-
-            abort(
-                403,
-                'Vous ne pouvez pas modifier un utilisateur Admin ou Direction.'
-            );
-        }
-
-        return view(
-            'professors.edit',
-            compact('professor')
-        );
-    }
-
-
-    /**
-     * Atualizar professor.
-     */
-    public function update(
-        UpdateProfessorRequest $request,
-        Professor $professor
-    ) {
-
-        /*
-        |--------------------------------------------------------------------------
-        | PROTEÇÃO 1
-        |--------------------------------------------------------------------------
-        | Impede modificar Admin ou Direction.
-        */
-
-        if (in_array($professor->function, ['Admin', 'Direction'])) {
-
-            abort(
-                403,
-                'Vous ne pouvez pas modifier un utilisateur Admin ou Direction.'
-            );
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDAÇÃO
-        |--------------------------------------------------------------------------
-        */
-
-        $validatedData = $request->validated();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | ATUALIZAÇÃO
-        |--------------------------------------------------------------------------
-        |
-        | IMPORTANTE:
-        | Não atualizamos "function".
-        |
-        | Portanto esta página não pode transformar:
-        |
-        | Professor -> Admin
-        | Professor -> Direction
-        |
-        */
-
-        $professor->update([
-
-            'firstname' => $validatedData['firstname'],
-
-            'lastname' => $validatedData['lastname'],
-
-            'email' => $validatedData['email'],
-
-            'telephone' => $validatedData['telephone'] ?? null,
-
-            'address' => $validatedData['address'] ?? null,
-
-        ]);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | RETORNO
-        |--------------------------------------------------------------------------
-        */
-
-        return redirect()
-            ->route(
-                'professors.show',
-                $professor->id
-            )
-            ->with(
-                'success',
-                'Professor updated successfully!'
-            );
-    }
-
-
-    /**
-     * Eliminar professor.
-     */
-    public function destroy(Professor $professor)
-    {
-        /*
-        |--------------------------------------------------------------------------
-        | PROTEÇÃO ABSOLUTA
-        |--------------------------------------------------------------------------
-        | Admin e Direction nunca podem ser eliminados
-        | através deste controller.
-        */
-
-        if (in_array($professor->function, ['Admin', 'Direction'])) {
-
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    'Vous ne pouvez pas supprimer un utilisateur Admin ou Direction.'
-                );
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | ELIMINAR
-        |--------------------------------------------------------------------------
-        */
-
-        $professor->delete();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | RETORNO
-        |--------------------------------------------------------------------------
-        */
-
-        return redirect()
-            ->route('professors.listprofessors')
-            ->with(
-                'success',
-                'Professor deleted successfully!'
-            );
-    }
-
-
     /**
      * Exportar professores para CSV.
      */
-    public function export(Request $request)
+    public function export()
     {
-        $professors = Professor::all();
+        $professors = User::where('function', 'Professeur')
+            ->orderBy('lastname')
+            ->orderBy('firstname')
+            ->get();
 
         $filename = 'professors.csv';
 
         $handle = fopen($filename, 'w+');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CABEÇALHO
-        |--------------------------------------------------------------------------
-        */
+        // BOM para Excel reconhecer UTF-8
+        fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
         fputcsv($handle, [
             'ID',
-            'First Name',
-            'Last Name',
+            'Nom',
+            'Prénom',
             'Email',
-            'Telephone',
-            'Address'
-        ]);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | DADOS
-        |--------------------------------------------------------------------------
-        */
+            'Téléphone',
+            'Fonction',
+            'Adresse'
+        ], ';');
 
         foreach ($professors as $professor) {
 
             fputcsv($handle, [
-
                 $professor->id,
-
-                $professor->firstname,
-
                 $professor->lastname,
-
+                $professor->firstname,
                 $professor->email,
-
                 $professor->telephone,
-
-                $professor->address
-
-            ]);
+                $professor->function,
+                $professor->address,
+            ], ';');
         }
 
-
         fclose($handle);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | DOWNLOAD
-        |--------------------------------------------------------------------------
-        */
 
         return response()
             ->download($filename)
             ->deleteFileAfterSend(true);
     }
+    
+   public function affectprofessor()
+    {
+        $professors = User::where('function', 'Professeur')
+            ->orderBy('lastname')
+            ->orderBy('firstname')
+            ->get();
+
+        $niveaux = Classe::select('level')
+            ->distinct()
+            ->orderBy('level')
+            ->pluck('level');
+
+        $classes = Classe::orderBy('code')->get();
+
+        $matieres = Matiere::orderBy('name')->get();
+
+        $annees = AnneeScolaire::orderBy('nome')->get();
+
+        return view(
+            'professors.affectprofessor',
+            compact(
+                'professors',
+                'niveaux',
+                'classes',
+                'matieres',
+                'annees'
+            )
+        );
+    }
+
+
+    /**
+ * Registar afetação Professor -> Classe -> Matéria
+ */
+    public function store(UserMatiereRequest $request)
+    {
+        $existe = UserMatiere::where('user_id', $request->user_id)
+            ->where('classe_id', $request->classe_id)
+        ->where('matiere_id', $request->mtiere_id)
+            ->where('annee_scolaire_id', $request->annee_scolai_id)
+            ->exists();
+
+        if ($existe) {
+
+            return back()->withErrors(['matiere_id' => 'Cette affectation existe déjà.']) ->withInput();
+        }
+
+        UserMatiere::create([
+            'user_id'            => $request->user_id,
+            'classe_id'          => $request->classe_id,
+            'matiere_id'         => $request->matiere_id,
+            'annee_scolaire_id'  => $request->annee_scolaire_id,
+        ]);
+
+        return redirect()
+            ->back()
+            ->with(
+                'success',
+                'Affectation enregistrée avec succès.'
+            );
+    }
 }
+

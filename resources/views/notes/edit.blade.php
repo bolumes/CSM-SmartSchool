@@ -22,46 +22,19 @@
 
     <style>
 
-        /* =========================
-           FIX SIDEBAR
-        ========================= */
-
-        #sidebar{
-            position: fixed;
-            z-index: 9999;
-        }
-
-        .navbar{
-            position: relative;
-            z-index: 10000;
-        }
-
-        .main-content{
-            position: relative;
-            z-index: 1;
-        }
-
-        /* =========================
-           CONTAINER
-        ========================= */
-
-        .edit-container{
+        .bulletin-container{
             background: white;
             padding: 30px;
-            border-radius: 12px;
+            border-radius: 10px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.08);
         }
 
         .title{
-            font-size: 24px;
+            font-size: 22px;
             font-weight: bold;
             margin-bottom: 30px;
             color: #1c359d;
         }
-
-        /* =========================
-           STUDENT HEADER
-        ========================= */
 
         .student-header{
             display: flex;
@@ -69,23 +42,19 @@
             margin-bottom: 30px;
             flex-wrap: wrap;
             background: #f8fafc;
-            padding: 20px;
+            padding: 18px;
             border-radius: 10px;
             border-left: 5px solid #1c359d;
         }
 
         .student-info{
             line-height: 40px;
-            font-size: 17px;
+            font-size: 18px;
         }
 
         .student-info strong{
             color: #1c359d;
         }
-
-        /* =========================
-           TRIMESTRE CARD
-        ========================= */
 
         .trimester-card{
             margin-top: 35px;
@@ -95,17 +64,33 @@
             box-shadow: 0 3px 10px rgba(0,0,0,0.05);
         }
 
-        .trimester-header{
-            background: #1c359d;
-            color: white;
-            padding: 15px 20px;
-            font-size: 20px;
-            font-weight: bold;
+       .trimester-header{
+            background:#1c359d;
+            color:white;
+            padding:15px 20px;
+            font-size:20px;
+            font-weight:bold;
+
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
         }
 
-        /* =========================
-           TABLE
-        ========================= */
+        .btn-edit-trimestre{
+            background:#f59e0b;
+            color:white;
+            text-decoration:none;
+            padding:8px 14px;
+            border-radius:6px;
+            font-size:14px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:.3s;
+        }
+
+        .btn-edit-trimestre:hover{
+            background:#d97706;
+        }
 
         table{
             width: 100%;
@@ -118,13 +103,13 @@
             border: 1px solid #cbd5e1;
             padding: 14px;
             text-align: center;
-            font-size: 17px;
+            font-size: 18px;
         }
 
         td{
             border: 1px solid #e2e8f0;
             padding: 14px;
-            font-size: 16px;
+            font-size: 17px;
             text-align: center;
         }
 
@@ -137,42 +122,26 @@
             transition: 0.3s;
         }
 
-        /* =========================
-           INPUT NOTE
-        ========================= */
-
-        .note-input{
-            width: 90px;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            text-align: center;
-            outline: none;
-            font-size: 15px;
-            transition: 0.3s;
-        }
-
-        .note-input:focus{
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
-        }
-
-        /* =========================
-           BADGE
-        ========================= */
-
-        .badge{
-            background: #dbeafe;
-            color: #1e3a8a;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
+        .success{
+            color: green;
             font-weight: bold;
         }
 
-        /* =========================
-           BUTTONS
-        ========================= */
+        .danger{
+            color: red;
+            font-weight: bold;
+        }
+
+        .moyenne-box{
+            margin-top: 20px;
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
 
         .btn-area{
             margin-top: 35px;
@@ -185,44 +154,30 @@
             border-radius: 8px;
             text-decoration: none;
             margin-right: 10px;
-            transition: 0.3s;
         }
 
         .btn-back:hover{
             background: #16297a;
         }
 
-        .btn-save{
+        .btn-export{
             background: #16a34a;
             color: white;
             padding: 12px 18px;
             border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-size: 15px;
-            font-weight: bold;
-            transition: 0.3s;
+            text-decoration: none;
         }
 
-        .btn-save:hover{
+        .btn-export:hover{
             background: #15803d;
         }
-
-        /* =========================
-           EMPTY
-        ========================= */
 
         .empty-message{
             padding: 20px;
             text-align: center;
-            color: #64748b;
             font-size: 18px;
-            font-weight: bold;
+            color: #64748b;
         }
-
-        /* =========================
-           RESPONSIVE
-        ========================= */
 
         @media(max-width:768px){
 
@@ -231,33 +186,32 @@
             }
 
             .student-info{
-                font-size: 15px;
-                line-height: 34px;
+                font-size: 16px;
+                line-height: 35px;
             }
 
             th, td{
-                font-size: 13px;
+                font-size: 14px;
                 padding: 10px;
             }
 
             .trimester-header{
-                font-size: 17px;
+                font-size: 18px;
             }
 
-            .note-input{
-                width: 70px;
-                font-size: 13px;
+            .moyenne-box{
+                font-size: 18px;
             }
+        }
 
-            .title{
-                font-size: 21px;
-            }
 
-            .btn-save,
-            .btn-back{
-                display: inline-block;
-                margin-top: 10px;
-            }
+        .locked-note{
+            background:#fee2e2;
+            color:#dc2626;
+            padding:8px 12px;
+            border-radius:8px;
+            font-size:13px;
+            font-weight:600;
         }
 
     </style>
@@ -287,6 +241,18 @@
 
     <div class="edit-container">
 
+        @if(session('success'))
+            <div class="alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert-error">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <!-- TITLE -->
         <h3 class="title">
             <i class="fas fa-edit"></i>
@@ -314,7 +280,7 @@
                     <strong>Classe:</strong>
 
                     <span class="badge">
-                        {{ $eleve->classe->code ?? '-' }}
+                         {{ $eleve->inscriptions->first()?->classe?->code ?? '-' }}
                     </span>
                 </div>
 
@@ -343,6 +309,12 @@
             </div>
 
         </div>
+
+        @php
+
+        $canEdit = in_array(Auth::user()->function, ['Admin', 'Se_Administratif', 'Professeur']);
+
+        @endphp
 
         <!-- FORM -->
         <form method="POST"
@@ -392,13 +364,47 @@
                                     <!-- NOTE -->
                                     <td>
 
-                                        <input type="number"
-                                               class="note-input"
-                                               name="notes[{{ $note->id }}]"
-                                               value="{{ $note->nota }}"
-                                               step="0.1"
-                                               min="0"
-                                               max="20">
+                                       @php
+
+                                            $canEditNote = false;
+
+                                            if (
+                                                in_array(Auth::user()->function, ['Admin','Se_Administratif'])
+                                            ) {
+
+                                                $canEditNote = true;
+
+                                            } elseif (
+                                                Auth::user()->function === 'Professeur'
+                                            ) {
+
+                                                $canEditNote = in_array(
+                                                    $note->matiere_id,
+                                                    $editableMatieres
+                                                );
+                                            }
+
+                                        @endphp
+
+                                            @if($canEditNote)
+
+                                                <input
+                                                    type="number"
+                                                    class="note-input"
+                                                    name="notes[{{ $note->id }}]"
+                                                    value="{{ $note->nota }}"
+                                                    min="0"
+                                                    max="20"
+                                                    step="0.1"
+                                                >
+
+                                            @else
+
+                                                <span class="locked-note">
+                                                    🔒 Indisponível
+                                                </span>
+
+                                            @endif
 
                                     </td>
 
@@ -439,6 +445,12 @@
 
                 </div>
 
+                @php
+
+                   $user = Auth::user();
+
+                @endphp
+
             @endforelse
 
             <!-- BUTTONS -->
@@ -451,12 +463,16 @@
 
                 </a>
 
-                <button type="submit"
-                        class="btn-save">
+                @if($canEdit)
 
-                    💾 Guardar Alterações
+                    <button type="submit"
+                            class="btn-save">
 
-                </button>
+                        💾 Guardar Alterações
+
+                    </button>
+
+                @endif
 
             </div>
 
@@ -524,7 +540,7 @@ if (overlay) {
         overlay.classList.remove("active");
     });
 }
-s
+
 </script>
 
 </body>

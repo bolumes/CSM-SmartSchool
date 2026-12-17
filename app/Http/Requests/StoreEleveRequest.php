@@ -90,6 +90,20 @@ class StoreEleveRequest extends FormRequest
                 'max:50',
             ],
 
+
+            'email' => [
+                'nullable',
+                'string',
+                'max:50',
+            ],
+
+
+            'password' => [
+                'nullable',
+                'string',
+                'max:50',
+            ],
+
         ];
     }
 

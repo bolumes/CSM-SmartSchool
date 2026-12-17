@@ -1,32 +1,153 @@
 @php
     $user = auth()->user();
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATÓRIOS
+    |--------------------------------------------------------------------------
+    |
+    | Admin
+    | Direction
+    | Se_Direction
+    | Se_Administratif
+    | Se_Pedagogique
+    |
+    */
+
+    $canViewReports = in_array($user->function, [
+        'Admin',
+        'Direction',
+        'Se_Direction',
+        'Se_Administratif',
+        'Se_Pedagogique'
+    ]);
+
     /*
     |--------------------------------------------------------------------------
     | VERIFICAÇÃO DO UTILIZADOR AUTENTICADO
     |--------------------------------------------------------------------------
     */
 
-    $isAdmin = $user && $user->function === 'Admin';
+    $isAuthenticated = $user !== null;
 
-    $isDirection = $user && $user->function === 'Direction';
-
-    $isAdminOrDirection = $user &&
-        in_array($user->function, ['Admin', 'Direction']);
-
-    $isProfessor = $user && $user->function === 'Professeur';
-
-    $isParent = $user && $user->function === 'Parent';
-
-    $isEleve = $user && $user->function === 'Eleve';
 
     /*
     |--------------------------------------------------------------------------
-    | TODOS OS UTILIZADORES AUTENTICADOS
+    | FUNÇÕES
     |--------------------------------------------------------------------------
     */
 
-    $isAuthenticated = $user !== null;
+    $isAdmin = $isAuthenticated && $user->function === 'Admin';
+
+    $isDirection = $isAuthenticated && $user->function === 'Direction';
+
+    $isSeDirection = $isAuthenticated && $user->function === 'Se_Direction';
+
+    $isSeAdministratif = $isAuthenticated && $user->function === 'Se_Administratif';
+
+    $isSeFinancier = $isAuthenticated && $user->function === 'Se_Financier';
+
+    $isProfessor = $isAuthenticated && $user->function === 'Professeur';
+
+    $isParent = $isAuthenticated && $user->function === 'Parent';
+
+    $isEleve = $isAuthenticated && $user->function === 'Eleve';
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GESTÃO DE UTILIZADORES
+    |--------------------------------------------------------------------------
+    |
+    | Admin:
+    |   Gestão total.
+    |
+    | Direction:
+    |   Pode gerir utilizadores.
+    |
+    | Se_Administratif:
+    |   Pode gerir apenas utilizadores inferiores
+    |   ao seu próprio perfil.
+    |
+    */
+
+    $canManageUsers = in_array($user->function, [
+        'Admin',
+        'Direction',
+        'Se_Administratif'
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | PERMISSÕES
+    |--------------------------------------------------------------------------
+    |
+    | Apenas Admin.
+    |
+    */
+
+    $canManagePermissions = $isAdmin;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ESTATÍSTICAS
+    |--------------------------------------------------------------------------
+    |
+    | Admin + Direction.
+    |
+    */
+
+    $canViewStatistics = in_array($user->function, [
+        'Admin',
+        'Direction'
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LOGS
+    |--------------------------------------------------------------------------
+    |
+    | Admin + Direction.
+    |
+    */
+
+    $canViewLogs = in_array($user->function, [
+        'Admin',
+        'Direction'
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DADOS PRÓPRIOS
+    |--------------------------------------------------------------------------
+    |
+    | TODOS os utilizadores autenticados podem:
+    |
+    | - Listar/consultar os seus dados
+    | - Visualizar o seu perfil
+    | - Modificar os seus próprios dados
+    |
+    */
+
+    $canManageOwnData = $isAuthenticated;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | CONFIGURAÇÕES DO SISTEMA
+    |--------------------------------------------------------------------------
+    |
+    | Apenas Admin.
+    |
+    */
+
+    $canManageSystemSettings = $isAdmin;
+
 @endphp
 
 
@@ -62,10 +183,10 @@
 
     <!-- =====================================================
          UTILISATEURS
-         APENAS ADMIN E DIRECTION
+         ADMIN + DIRECTION + SECRETÁRIO ADMINISTRATIVO
     ====================================================== -->
 
-    @if($isAdminOrDirection)
+    @if($canManageUsers)
 
         <a
             class="has-submenu"
@@ -78,6 +199,7 @@
         <div class="submenu">
 
             <!-- Pesquisar utilizadores -->
+
             <a href="{{ route('users.search') }}">
                 <i class="fas fa-search"></i>
                 {{ __('messages.Search') }}
@@ -85,6 +207,7 @@
 
 
             <!-- Criar utilizador -->
+
             <a href="{{ route('users.create') }}">
                 <i class="fas fa-user-plus"></i>
                 {{ __('messages.Create') }}
@@ -92,17 +215,24 @@
 
 
             <!-- Lista de utilizadores -->
+
             <a href="{{ route('users.listusers') }}">
                 <i class="fas fa-users"></i>
                 {{ __('messages.List') }}
             </a>
 
 
-            <!-- Direitos -->
-            <a href="{{ route('users.droits') }}">
-                <i class="fas fa-key"></i>
-                {{ __('messages.Rights') }}
-            </a>
+            <!-- Direitos
+                 Apenas Admin -->
+
+            @if($isAdmin)
+
+                <a href="{{ route('users.droits') }}">
+                    <i class="fas fa-key"></i>
+                    {{ __('messages.Rights') }}
+                </a>
+
+            @endif
 
         </div>
 
@@ -113,10 +243,10 @@
 
     <!-- =====================================================
          PERMISSIONS
-         APENAS ADMIN E DIRECTION
+         APENAS ADMIN
     ====================================================== -->
 
-    @if($isAdminOrDirection)
+    @if($canManagePermissions)
 
         <a
             class="has-submenu"
@@ -133,6 +263,7 @@
         <div class="submenu">
 
             <!-- Direction -->
+
             <a href="{{ route('users.droitDirection') }}">
                 <i class="fas fa-key"></i>
                 {{ __('messages.Direction') }}
@@ -140,6 +271,7 @@
 
 
             <!-- Professor -->
+
             <a href="{{ route('users.droitProfessor') }}">
                 <i class="fas fa-key"></i>
                 {{ __('messages.Professor') }}
@@ -147,6 +279,7 @@
 
 
             <!-- Parent -->
+
             <a href="{{ route('users.droitParent') }}">
                 <i class="fas fa-key"></i>
                 {{ __('messages.Parent') }}
@@ -154,6 +287,7 @@
 
 
             <!-- Eleve -->
+
             <a href="{{ route('users.droitEleve') }}">
                 <i class="fas fa-key"></i>
                 {{ __('messages.Student') }}
@@ -168,11 +302,10 @@
 
     <!-- =====================================================
          ESTATÍSTICAS
-         TODOS PODEM VER
-         (Se quiser restringir depois, podemos alterar)
+         ADMIN + DIRECTION
     ====================================================== -->
 
-    @if($isAuthenticated)
+    @if($canViewStatistics)
 
         <a
             class="has-submenu"
@@ -187,6 +320,7 @@
         <div class="submenu">
 
             <!-- Sala / Edifício -->
+
             <a href="{{ route('estatistics.salasporedificio') }}">
                 <i class="fas fa-search"></i>
                 Salle / Bâtiment
@@ -194,6 +328,7 @@
 
 
             <!-- Professor / Matéria -->
+
             <a href="{{ route('estatistics.professorpormatiere') }}">
                 <i class="fas fa-user-graduate"></i>
                 Professeur / Matière
@@ -201,6 +336,7 @@
 
 
             <!-- Eventos / Sala -->
+
             <a href="{{ route('estatistics.eventosporsala') }}">
                 <i class="fas fa-calendar-alt"></i>
                 Événement / Salle
@@ -213,12 +349,63 @@
     @endif
 
 
+
+    @if($canViewReports)
+
+    <a
+        class="has-submenu"
+        onclick="toggleSubmenu(this)"
+    >
+        <span class="icon">📑</span>
+
+        {{ __('messages.Reports') }}
+    </a>
+
+    <div class="submenu">
+
+        <a href="#">
+            <i class="fas fa-chart-line"></i>
+            Dashboard
+        </a>
+
+       <a href="{{ route('reports.academic.index') }}">
+            <i class="fas fa-graduation-cap"></i>
+            Académicos
+        </a>
+
+        <a href="{{ route('reports.attendance.assidIndex') }}">
+            <i class="fas fa-user-check"></i>
+            Assiduidade
+        </a>
+
+        <a href="#">
+            <i class="fas fa-users"></i>
+            Alunos
+        </a>
+
+        <a href="#">
+            <i class="fas fa-school"></i>
+            Turmas
+        </a>
+
+        <a href="#">
+            <i class="fas fa-chalkboard-teacher"></i>
+            Professores
+        </a>
+
+    </div>
+
+    <hr>
+
+@endif
+
+
     <!-- =====================================================
          LOGS
-         APENAS ADMIN E DIRECTION
+         ADMIN + DIRECTION
     ====================================================== -->
 
-    @if($isAdminOrDirection)
+    @if($canViewLogs)
 
         <a
             class="has-submenu"
@@ -235,6 +422,7 @@
         <div class="submenu">
 
             <!-- Logs Admin -->
+
             <a
                 href="{{ route('userlogs.admin') }}"
                 title="Ver logs de Admin"
@@ -245,6 +433,7 @@
 
 
             <!-- Logs Direction -->
+
             <a
                 href="{{ route('userlogs.direction') }}"
                 title="Ver logs da Direção"
@@ -255,6 +444,7 @@
 
 
             <!-- Logs Professor -->
+
             <a
                 href="{{ route('userlogs.professeur') }}"
                 title="Ver logs de Professores"
@@ -265,6 +455,7 @@
 
 
             <!-- Logs Parent -->
+
             <a
                 href="{{ route('userlogs.parent') }}"
                 title="Ver logs dos Pais"
@@ -275,6 +466,7 @@
 
 
             <!-- Logs Eleve -->
+
             <a
                 href="{{ route('userlogs.eleve') }}"
                 title="Ver logs dos Alunos"
@@ -292,10 +484,10 @@
 
     <!-- =====================================================
          SETTINGS
-         VISÍVEL PARA TODOS OS UTILIZADORES
+         TODOS OS UTILIZADORES AUTENTICADOS
     ====================================================== -->
 
-    @if($isAuthenticated)
+    @if($canManageOwnData)
 
         <a
             class="has-submenu"
@@ -313,13 +505,18 @@
 
         <div class="submenu">
 
+
             <!-- =================================================
                  MEUS DADOS
             ================================================== -->
 
             <a href="{{ route('users.show', $user->id) }}">
 
-                <i class="fas fa-user"></i> Dados </a>
+                <i class="fas fa-user"></i>
+
+                Dados
+
+            </a>
 
 
             <!-- =================================================
@@ -328,20 +525,29 @@
 
             <a href="{{ route('users.edit', $user->id) }}">
 
-                <i class="fas fa-user-edit"></i> Editar </a>
+                <i class="fas fa-user-edit"></i>
+
+                Editar
+
+            </a>
 
 
             <!-- =================================================
-                 MINHA CONTA
+                 CONFIGURAÇÕES GERAIS
+                 APENAS ADMIN
             ================================================== -->
 
-            <a href="{{ route('home.settings') }}">
+            @if($canManageSystemSettings)
 
-                <i class="fas fa-cog"></i>
+                <a href="{{ route('home.settings') }}">
 
-                Configurações
+                    <i class="fas fa-cog"></i>
 
-            </a>
+                    Configurações
+
+                </a>
+
+            @endif
 
 
             <!-- =================================================
@@ -378,6 +584,7 @@ function toggleMenu() {
     const overlay = document.getElementById("overlay");
 
     if (!sidebar || !overlay) {
+
         console.error(
             "Sidebar ou overlay não encontrados no DOM"
         );
